@@ -4,115 +4,149 @@
 // Get a free hosted Postgres database in seconds: `npx create-db`
 
 generator client {
-  provider = "prisma-client"
-  output   = "../app/generated/prisma"
+  provider = "prisma-client-js"
 }
 
 datasource db {
   provider = "postgresql"
 }
 
+enum Rola {
+  USER
+  ADMIN
+}
+
 model Uzytkownik {
-  UzytkownikId   Int            @id @default(autoincrement())
+  Login String @unique
+  Haslo String @unique
+  UzytkownikNazwa String @unique
+  Rola Rola @default(USER)
+  Avatar String? 
+  UzytkownikId Int @id @default(autoincrement())
   Testy Test[]
-  Uczestnictwa   Uczestnictwo[]
+  Uczestnictwa Uczestnictwo[]
 }
 
 model Test {
-  TestId       Int              @id @default(autoincrement())
-  Autor        Uzytkownik       @relation(fields: [AutorId], references: [UzytkownikId])
-  AutorId      Int
-  Pytania      Pytanie[]
-  Profile      Profil[]
+  Nazwa String 
+  Opis String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  czyOpublikowany Boolean @default(false)
+  TestId Int @id @default(autoincrement())
+  Uzytkownik Uzytkownik @relation(fields: [UzytkownikId], references: [UzytkownikId], onDelete: Cascade)
+  UzytkownikId Int
+  Pytania Pytanie[]
+  Profile Profil[]
   Uczestnictwa Uczestnictwo[]
-  KategorieTestu    KategoriaTestu[]
+  KategorieTestu KategoriaTestu[]
 }
 
 model Pytanie {
-  PytanieId            Int                  @id @default(autoincrement())
-  Test                 Test                 @relation(fields: [TestId], references: [TestId])
-  TestId               Int
+  PytanieWartoscTekstowa String
+  PytanieOpis String?
+  Kolejnosc Int 
+  PytanieId Int @id @default(autoincrement())
+  Test Test @relation(fields: [TestId], references: [TestId], onDelete: Cascade)
+  TestId Int
   OdpowiedziUzytkownika OdpowiedzUzytkownika[]
-  Odpowiedzi            Odpowiedz[]
+  Odpowiedzi Odpowiedz[]
 }
 
 model Odpowiedz {
-  OdpowiedzId                                Int                  @id @default(autoincrement())
-  Pytanie                                    Pytanie              @relation(fields: [PytanieId], references: [PytanieId])
-  PytanieId                                  Int                  
-  OdpowiedziUzytkownika                       OdpowiedzUzytkownika[]
+  OdpowiedzWartoscTekstowa String 
+  OdpowiedzId Int @id @default(autoincrement())
+  Pytanie Pytanie @relation(fields: [PytanieId], references: [PytanieId], onDelete: Cascade)
+  PytanieId Int                  
+  OdpowiedziUzytkownika OdpowiedzUzytkownika[]
   PowiazaniaOdpowiedziZProfilem PowiazanieOdpowiedziZProfilem[]
 }
 
 model OdpowiedzUzytkownika {
-  OdpowiedzUzytkownikaId Int          @id @default(autoincrement())
-  Uczestnictwo           Uczestnictwo @relation(fields: [UczestnictwoId], references: [UczestnictwoId])
-  UczestnictwoId         Int          
-  Pytanie                Pytanie      @relation(fields: [PytanieId], references: [PytanieId])
-  PytanieId              Int          
-  Odpowiedz              Odpowiedz    @relation(fields: [OdpowiedzId], references: [OdpowiedzId])
-  OdpowiedzId            Int          
+  OdpowiedzUzytkownikaId Int @id @default(autoincrement())
+  Uczestnictwo Uczestnictwo @relation(fields: [UczestnictwoId], references: [UczestnictwoId], onDelete: Cascade)
+  UczestnictwoId Int          
+  Pytanie Pytanie @relation(fields: [PytanieId], references: [PytanieId], onDelete: Cascade)
+  PytanieId Int          
+  Odpowiedz Odpowiedz @relation(fields: [OdpowiedzId], references: [OdpowiedzId])
+  OdpowiedzId Int          
   @@unique([UczestnictwoId, PytanieId])
 }
 
 model Uczestnictwo {
-  UczestnictwoId       Int                  @id @default(autoincrement())
-  Uzytkownik           Uzytkownik           @relation(fields: [UzytkownikId], references: [UzytkownikId])
-  UzytkownikId         Int
-  Test                 Test                 @relation(fields: [TestId], references: [TestId])
-  TestId               Int
-  CzyZakonczono        Boolean @default(false)
+  UczestnictwoWartoscTekstowa String @unique
+  UczestnictwoId Int @id @default(autoincrement())
+  startedAt DateTime @default(now())
+  completedAt DateTime?
+  Uzytkownik Uzytkownik @relation(fields: [UzytkownikId], references: [UzytkownikId], onDelete: Cascade)
+  UzytkownikId Int
+  Test Test @relation(fields: [TestId], references: [TestId], onDelete: Cascade)
+  TestId Int
+  CzyZakonczono Boolean @default(false)
   OdpowiedziUzytkownika OdpowiedzUzytkownika[]
-  Komentarze            Komentarz[]
-  Ocena                Ocena?
+  Komentarze Komentarz[]
+  Ocena Ocena?
 }
 
 model Profil {
-  ProfilId   Int                           @id @default(autoincrement())
-  Test       Test                          @relation(fields: [TestId], references: [TestId])
-  TestId     Int
+  ProfilWartoscTekstowa String @unique
+  ProfilOpis String?
+  ProfilAvatar String?
+  ProfilId Int @id @default(autoincrement())
+  Test Test @relation(fields: [TestId], references: [TestId], onDelete: Cascade)
+  TestId Int
   Powiazania PowiazanieOdpowiedziZProfilem[]
 }
 
 model PowiazanieOdpowiedziZProfilem {
-  PowiazanieOdpowiedziZProfilemId Int               @id @default(autoincrement())
-  Profil                          Profil            @relation(fields: [ProfilId], references: [ProfilId])
-  ProfilId                        Int               
-  Odpowiedz Odpowiedz @relation(fields: [OdpowiedzId], references: [OdpowiedzId])
+  PowiazanieOdpowiedziZProfilemId Int @id @default(autoincrement())
+  Profil Profil @relation(fields: [ProfilId], references: [ProfilId], onDelete: Cascade)
+  ProfilId Int               
+  Odpowiedz Odpowiedz @relation(fields: [OdpowiedzId], references: [OdpowiedzId], onDelete: Cascade)
   OdpowiedzId Int 
-  StopienPowiazania               StopienPowiazania @relation(fields: [StopienPowiazaniaId], references: [StopienPowiazaniaId])
-  StopienPowiazaniaId             Int               
+  StopienPowiazania StopienPowiazania @relation(fields: [StopienPowiazaniaId], references: [StopienPowiazaniaId])
+  StopienPowiazaniaId Int               
   WartoscStopniaPowiazania Int
 }
 
 model StopienPowiazania {
-  StopienPowiazaniaId Int                           @id @default(autoincrement())
-  Powiazania          PowiazanieOdpowiedziZProfilem[]
+  StopienPowiazaniaWartoscTekstowa String @unique
+  StopienPowiazaniaId Int @id @default(autoincrement())
+  Powiazania PowiazanieOdpowiedziZProfilem[]
 }
 
 
 model Komentarz {
-  KomentarzId    Int          @id @default(autoincrement())
-  Uczestnictwo   Uczestnictwo @relation(fields: [UczestnictwoId], references: [UczestnictwoId])
+  KomentarzWartoscTekstowa String
+  createdAt DateTime @default(now())
+  KomentarzId Int @id @default(autoincrement())
+  Uczestnictwo Uczestnictwo @relation(fields: [UczestnictwoId], references: [UczestnictwoId], onDelete: Cascade)
   UczestnictwoId Int          
+  KomentarzNadrzednyId Int?
+  KomentarzNadrzedny Komentarz? @relation("ThreadedComments", fields: [KomentarzNadrzednyId], references: [KomentarzId], onDelete: Cascade)
+  OdpowiedziKomentarze Komentarz[] @relation("ThreadedComments")
 }
 
 model Ocena {
-  OcenaId        Int          @id @default(autoincrement())
-  Uczestnictwo   Uczestnictwo @relation(fields: [UczestnictwoId], references: [UczestnictwoId])
+  OcenaWartoscTekstowa String 
+  OcenaAvatar String?
+  OcenaId Int @id @default(autoincrement())
+  Uczestnictwo Uczestnictwo @relation(fields: [UczestnictwoId], references: [UczestnictwoId], onDelete: Cascade)
   UczestnictwoId Int @unique    
 }
 
 model Kategoria{
+  KategoriaWartoscTekstowa String @unique
+  KategoriaOpis String?
   KategoriaId Int @id @default(autoincrement())
   KategorieTestu KategoriaTestu[]
 }
 
 model KategoriaTestu {
   KategoriaTestuId Int  @id @default(autoincrement())
-  Test             Test @relation(fields: [TestId], references: [TestId])
-  TestId           Int
-  Kategoria Kategoria @relation(fields: [KategoriaId], references: [KategoriaId])
+  Test Test @relation(fields: [TestId], references: [TestId], onDelete: Cascade)
+  TestId Int
+  Kategoria Kategoria @relation(fields: [KategoriaId], references: [KategoriaId], onDelete: Cascade)
   KategoriaId Int 
   @@unique([TestId, KategoriaId])
 }
