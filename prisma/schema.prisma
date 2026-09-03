@@ -17,14 +17,16 @@ enum Rola {
 }
 
 model Uzytkownik {
+  UzytkownikId Int @id @default(autoincrement())
   Login String @unique
-  Haslo String @unique
-  UzytkownikNazwa String @unique
+  Email String? @unique
+  Haslo String?
+  Imie String?
   Rola Rola @default(USER)
   Avatar String? 
-  UzytkownikId Int @id @default(autoincrement())
   Testy Test[]
   Uczestnictwa Uczestnictwo[]
+  Konta Account[]
 }
 
 model Test {
@@ -149,4 +151,22 @@ model KategoriaTestu {
   Kategoria Kategoria @relation(fields: [KategoriaId], references: [KategoriaId], onDelete: Cascade)
   KategoriaId Int 
   @@unique([TestId, KategoriaId])
+}
+
+model Account {
+  id String @id @default(cuid())
+  userId Int
+  type String
+  provider String
+  providerAccountId String
+  refresh_token String? @db.Text
+  access_token String? @db.Text
+  expires_at Int?
+  token_type String?
+  scope String?
+  id_token String? @db.Text
+  session_state String?
+  user Uzytkownik @relation(fields: [userId], references: [UzytkownikId], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
 }
