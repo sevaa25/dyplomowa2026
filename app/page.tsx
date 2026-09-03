@@ -1,11 +1,13 @@
-import prisma from "@/lib/prisma";
-import Image from "next/image";
+"use client"
+import { login, logout } from "@/actions/auth";
 
-export default async function Home() {
-  const test = await prisma.test.findMany();
+
+export default function Home() {
   return (
     <>
-      
+      <p>You are not signed in</p>
+      <button onClick={() => login()}>Sign In With GitHub</button>
+      <button onClick={() => logout()}>Sign Out With GitHub</button>
     </>
   );
 }
