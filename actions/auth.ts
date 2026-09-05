@@ -2,11 +2,20 @@
 
 import { signIn, signOut } from "@/auth"
 
-export const login = async() => {
+export const githublogin = async() => {
     await signIn("github", {redirectTo: "/"})
     
 }
 
-export const logout = async() => {
+export const githublogout = async() => {
+    await signOut({redirectTo: "/"})
+}
+
+export const googlelogin = async() => {
+    await signIn("google", {redirectTo: "/"})
+    
+}
+
+export const googlelogout = async() => {
     await signOut({redirectTo: "/"})
 }
