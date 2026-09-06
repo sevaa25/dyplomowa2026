@@ -17,16 +17,17 @@ enum Rola {
 }
 
 model Uzytkownik {
-  UzytkownikId Int @id @default(autoincrement())
-  Login String @unique
-  Email String? @unique
+  UzytkownikId String @id @default(cuid())
+  Email String @unique
   Haslo String?
   Imie String?
   Rola Rola @default(USER)
   Avatar String? 
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
   Testy Test[]
   Uczestnictwa Uczestnictwo[]
-  Konta Account[]
 }
 
 model Test {
@@ -37,7 +38,7 @@ model Test {
   czyOpublikowany Boolean @default(false)
   TestId Int @id @default(autoincrement())
   Uzytkownik Uzytkownik @relation(fields: [UzytkownikId], references: [UzytkownikId], onDelete: Cascade)
-  UzytkownikId Int
+  UzytkownikId String
   Pytania Pytanie[]
   Profile Profil[]
   Uczestnictwa Uczestnictwo[]
@@ -81,7 +82,7 @@ model Uczestnictwo {
   startedAt DateTime @default(now())
   completedAt DateTime?
   Uzytkownik Uzytkownik @relation(fields: [UzytkownikId], references: [UzytkownikId], onDelete: Cascade)
-  UzytkownikId Int
+  UzytkownikId String
   Test Test @relation(fields: [TestId], references: [TestId], onDelete: Cascade)
   TestId Int
   CzyZakonczono Boolean @default(false)
@@ -153,20 +154,4 @@ model KategoriaTestu {
   @@unique([TestId, KategoriaId])
 }
 
-model Account {
-  id String @id @default(cuid())
-  userId Int
-  type String
-  provider String
-  providerAccountId String
-  refresh_token String? @db.Text
-  access_token String? @db.Text
-  expires_at Int?
-  token_type String?
-  scope String?
-  id_token String? @db.Text
-  session_state String?
-  user Uzytkownik @relation(fields: [userId], references: [UzytkownikId], onDelete: Cascade)
 
-  @@unique([provider, providerAccountId])
-}

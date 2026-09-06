@@ -1,16 +1,30 @@
-"use client"
-import { githublogin, githublogout, googlelogin, googlelogout } from "@/actions/auth";
+"use server"
 
+import { auth } from "@/auth";
+import SignInButton from "@/components/sign-in-button";
+import SignOutButton from "@/components/sign-out-button";
+import Image from "next/image";
 
-export default function Home() {
+export default async function Home() {
+  const session = await auth();
+
+  if(session?.user){
+    return (
+      <div>
+        <h1>Witaj na stronie głównej, {session.user.name}</h1>
+        <p>Twój email: {session.user.email}</p>
+        {session.user.image && (
+          <Image src={session.user.image} width={40} height={40} alt="Avatar" style={{borderRadius: "50%"}}/>
+        )}
+        <SignOutButton/>
+      </div>
+    )
+  }
+
   return (
-    <>
-      <p>You are not signed in</p>
-      <button onClick={() => githublogin()}>Sign In With GitHub</button>
-      <button onClick={() => githublogout()}>Sign Out With GitHub</button>
-      <button onClick={() => googlelogin()}>Sign In With Google</button>
-      <button onClick={() => googlelogout()}>Sign Out With Google</button>
-
-    </>
+    <div>
+      <p>Nie jesteś zalogowany</p>
+      <SignInButton/>
+    </div>
   );
 }
