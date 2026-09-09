@@ -5,4 +5,15 @@ export const LoginValidationSchema = z.object({
     password: z.string().min(8, "Minimalna długość hasła: 8")
 })
 
+export const RegistrationValidationSchema = z.object({
+    name: z.string("Nieprawidłowe Imię"),
+    email: z.email("Nieprawidłowy format maila"),
+    password: z.string().min(8, "Minimalna długość hasła: 8"),
+    passwordRepeat: z.string()
+})
+.refine((data) => data.password === data.passwordRepeat, {
+    message: "Hasła muszą być identyczne",
+    path: ["passwordRepeat"],
+})
+
 export type LoginValidationInput = z.infer<typeof LoginValidationSchema>

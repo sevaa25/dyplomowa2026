@@ -21,6 +21,7 @@ export default function Home() {
                 <input name="email" type="text" placeholder="Login użytkownika"/>
                 <input name="password" type="password" placeholder="Hasło"/>
                 <button type="submit" disabled={isPending}>{isPending ? "Logowanie..." : "Zaloguj się"}</button>
+                <p>{state?.error}</p>
             </form>
         </div>
         <div>
