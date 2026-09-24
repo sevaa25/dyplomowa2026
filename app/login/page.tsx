@@ -18,7 +18,7 @@ export default function Home() {
         <div>
             <h4>Logowanie za pośrednictwem konta w dyplomowa2026</h4>
             <form action={formAction}>
-                <input name="email" type="text" placeholder="Login użytkownika"/>
+                <input name="email" type="text" placeholder="Email użytkownika"/>
                 <input name="password" type="password" placeholder="Hasło"/>
                 <button type="submit" disabled={isPending}>{isPending ? "Logowanie..." : "Zaloguj się"}</button>
                 <p>{state?.error}</p>

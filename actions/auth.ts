@@ -20,8 +20,12 @@ export const googlelogin = async() => {
 export const signup = async(prevState: { error?: string } | undefined, formData: FormData) => {
   const rawData = Object.fromEntries(formData)
   const validatedFields = RegistrationValidationSchema.safeParse(rawData);
+  
 
-  if (!validatedFields.success) return { error: "Nieprawidłowe dane w formularzu rejestracji." };
+  if (!validatedFields.success){
+    const firstError = validatedFields.error.issues[0]?.message;
+    return { error: firstError ?? "Nieprawidłowe dane w formularzu." };
+  } 
 
   const {name, email, password} = validatedFields.data;
   const user = await prisma.uzytkownik.findUnique({

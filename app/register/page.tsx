@@ -11,7 +11,7 @@ export default function Register(){
             <div>
                 <form action={formData}>
                     <input name="name" type="text" placeholder="Imię użytkownika"/>
-                    <input name="email" type="text" placeholder="Login użytkownika"/>
+                    <input name="email" type="text" placeholder="Email użytkownika"/>
                     <input name="password" type="password" placeholder="Hasło"/>
                     <input name="passwordRepeat" type="password" placeholder="Powtórz Hasło"/>
                     <button type="submit" disabled={isPending}>{isPending ? "Tworzenie konta" : "Załóż konto"}</button>
