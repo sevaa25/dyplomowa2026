@@ -3,7 +3,6 @@ import GitHub from "next-auth/providers/github";
 import Google from "next-auth/providers/google";
 import CredentialProvider from "next-auth/providers/credentials";
 import prisma from "./lib/prisma";
-import { email } from "zod";
 import { LoginValidationSchema } from "./lib/validations/auth";
 import bcrypt from "bcryptjs";
 
@@ -46,7 +45,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           id: dbUser.UzytkownikId,
           email: dbUser.Email,
           name: dbUser.Imie,
-          image: dbUser.Avatar
+          image: dbUser.Avatar,
+          rola: dbUser.Rola
         }
       }
     })
@@ -75,6 +75,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         });
 
         user.id = newUser.UzytkownikId;
+        user.rola = newUser.Rola;
         return true;
       }
       return false;
@@ -83,6 +84,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
       if (user) {
         token.id = user.id;
+        token.rola = user.rola;
       }
       return token;
     },
@@ -90,6 +92,9 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
       if (token.id) {
         session.user.id = token.id;
+      }
+      if (token.rola){
+        session.user.rola = token.rola;
       }
       return session;
     },
