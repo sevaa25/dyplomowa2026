@@ -1,0 +1,100 @@
+import { CategoryDto, TestDto } from "@/lib/validations/test";
+import { generateMultipleChoiceQuestion } from "@/lib/test-utilities";
+
+export const LIKERT_SCALES = {
+  5: [
+    "Zdecydowanie się nie zgadzam",
+    "Nie zgadzam się",
+    "Neutralnie",
+    "Zgadzam się",
+    "Zdecydowanie się zgadzam",
+  ],
+  7: [
+    "Zdecydowanie się nie zgadzam",
+    "Nie zgadzam się",
+    "Raczej się nie zgadzam",
+    "Neutralnie",
+    "Raczej się zgadzam",
+    "Zgadzam się",
+    "Zdecydowanie się zgadzam",
+  ],
+} 
+export type LikertPoints = keyof typeof LIKERT_SCALES;
+export const FREQ_SCALE = ["Nigdy", "Rzadko", "Czasami", "Często", "Zawsze"];
+export const categories: CategoryDto[] = [
+  {
+    name: "Testy Inteligencji",
+    description:
+      "Mierzenie szeregu funkcji poznawczych: rozumowania, rozwiązywania problemów, pamięci i orientacji przestrzennej",
+  },
+  {
+    name: "Testy Sytuacyjne",
+    description:
+      "Ocena zdolności do rozwiązywania problemów i zachowania na podstawie wymyślonego scenariusza",
+  },
+  {
+    name: "Testy Osobowościowe",
+    description:
+      "Systematyczne badanie sposobów ludzkiego myślenia, pokazywania uczuć i zachowania",
+  },
+  {
+    name: "Testy Inteligencji Emocjonalnej",
+    description:
+      "Mierzenie zdolności do postrzegania, rozumienia, radzenia z emocjami oraz skutecznego ich wykorzystywania w środowisku",
+  },
+  {
+    name: "Testy Motywacyjne",
+    description:
+      "Ocena wartości osobistych oraz wewnętrznych motywatorów, skłaniających do podjęcia działania",
+  },
+  {
+    name: "Testy Diagnostyczne",
+    description:
+      "Systematyczne badanie celem rozpoznania, potwierdzenia lub wykluczenia choroby na podstawie objawów klinicznych",
+  },
+];
+const CRT_PROFILE = "Refleksyjność poznawcza";
+export const testsForSeed: TestDto[] = [
+  {
+    name: "Cognitive Reflection Test (CRT-3)",
+    description:
+      "Pomiar jednego rodzaju zdolności poznawczej — zdolności lub skłonności do refleksji nad pytaniem i powstrzymania się od podania pierwszej odpowiedzi, która przychodzi do głowy.",
+    categories: [categories[0]],
+    profiles: [
+      {
+        name: CRT_PROFILE,
+        description:
+          "Przewaga myślenia analitycznego (System 2 wg Kahnemana) nad intuicyjnym (System 1)",
+      },
+    ],
+    questions: [
+      generateMultipleChoiceQuestion(
+        {
+          question:
+            "Kij i piłka kosztują łącznie 1.10 zł. Kij kosztuje o 1 zł więcej niż piłka. Ile kosztuje piłka?",
+          profileName: CRT_PROFILE,
+        },
+        ["0.05 zł", "0.10 zł", "0.15 zł", "Inna kwota"],
+        { correctAnswerIndex: 0 }
+      ),
+      generateMultipleChoiceQuestion(
+        {
+          question:
+            "Jeśli 5 maszyn w 5 minut produkuje 5 widżetów, ile czasu zajmie 100 maszynom wyprodukowanie 100 widżetów?",
+          profileName: CRT_PROFILE,
+        },
+        ["20 minut", "50 minut", "5 minut", "100 minut"],
+        { correctAnswerIndex: 2 }
+      ),
+      generateMultipleChoiceQuestion(
+        {
+          question:
+            "Na stawie rośnie kępa lilii wodnych, która podwaja swoją powierzchnię każdego dnia. Jeśli pokrycie całego stawu zajmuje 48 dni, ile dni zajmie pokrycie połowy?",
+          profileName: CRT_PROFILE,
+        },
+        ["24 dni", "47 dni", "48 dni", "12 dni"],
+        { correctAnswerIndex: 1 }
+      ),
+    ],
+  },
+];

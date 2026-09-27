@@ -5,11 +5,11 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "avatars.githubusercontent.com",
+        hostname: "lh3.googleusercontent.com", 
       },
       {
         protocol: "https",
-        hostname: "*.googleusercontent.com",
+        hostname: "avatars.githubusercontent.com", 
       },
     ],
   },

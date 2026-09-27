@@ -1,9 +1,9 @@
 "use server"
 
 import { auth } from "@/auth";
-import SignInButton from "@/components/sign-in-button";
 import SignOutButton from "@/components/sign-out-button";
 import Image from "next/image";
+import Link from "next/link";
 
 export default async function Home() {
   const session = await auth();
@@ -18,6 +18,9 @@ export default async function Home() {
         <Image src={session.user.image} width={40} height={40} alt="Avatar" style={{borderRadius: "50%"}}/>
       )}
       <SignOutButton/>
+      {session.user.rola === "ADMIN" && (
+        <Link href="/admin">Przejdź do panelu admina</Link>
+      )}
       
     </div>
   )

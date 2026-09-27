@@ -16,8 +16,14 @@ enum Rola {
   ADMIN
 }
 
+enum StanTestu {
+  BRUDNOPIS
+  OPUBLIKOWANY
+  ARCHIWUM
+}
+
 model Uzytkownik {
-  UzytkownikId String @id @default(cuid())
+  UzytkownikId String @id @default(uuid())
   Email String @unique
   Haslo String?
   Imie String?
@@ -28,15 +34,22 @@ model Uzytkownik {
 
   Testy Test[]
   Uczestnictwa Uczestnictwo[]
+  Komentarze Komentarz[]
 }
 
 model Test {
+  TestId String @id @default(uuid())
   Nazwa String 
   Opis String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  czyOpublikowany Boolean @default(false)
-  TestId Int @id @default(autoincrement())
+  Stan StanTestu @default(BRUDNOPIS)
+  Wersja Int @default(1)
+  
+  TestNadrzedny   Test?            @relation("WersjeTestu", fields: [TestNadrzednyId], references: [TestId], onDelete: SetNull)
+  KolejneWersje   Test[]           @relation("WersjeTestu")
+  TestNadrzednyId String?
+  
   Uzytkownik Uzytkownik @relation(fields: [UzytkownikId], references: [UzytkownikId], onDelete: Cascade)
   UzytkownikId String
   Pytania Pytanie[]
@@ -46,112 +59,120 @@ model Test {
 }
 
 model Pytanie {
+  PytanieId String @id @default(uuid())
   PytanieWartoscTekstowa String
   PytanieOpis String?
   Kolejnosc Int 
-  PytanieId Int @id @default(autoincrement())
   Test Test @relation(fields: [TestId], references: [TestId], onDelete: Cascade)
-  TestId Int
+  TestId String
   OdpowiedziUzytkownika OdpowiedzUzytkownika[]
   Odpowiedzi Odpowiedz[]
 }
 
 model Odpowiedz {
+  OdpowiedzId String @id @default(uuid())
   OdpowiedzWartoscTekstowa String 
-  OdpowiedzId Int @id @default(autoincrement())
   Pytanie Pytanie @relation(fields: [PytanieId], references: [PytanieId], onDelete: Cascade)
-  PytanieId Int                  
+  PytanieId String                  
   OdpowiedziUzytkownika OdpowiedzUzytkownika[]
   PowiazaniaOdpowiedziZProfilem PowiazanieOdpowiedziZProfilem[]
 }
 
 model OdpowiedzUzytkownika {
-  OdpowiedzUzytkownikaId Int @id @default(autoincrement())
+  OdpowiedzUzytkownikaId String @id @default(uuid())
   Uczestnictwo Uczestnictwo @relation(fields: [UczestnictwoId], references: [UczestnictwoId], onDelete: Cascade)
-  UczestnictwoId Int          
+  UczestnictwoId String          
   Pytanie Pytanie @relation(fields: [PytanieId], references: [PytanieId], onDelete: Cascade)
-  PytanieId Int          
+  PytanieId String          
   Odpowiedz Odpowiedz @relation(fields: [OdpowiedzId], references: [OdpowiedzId])
-  OdpowiedzId Int          
+  OdpowiedzId String          
   @@unique([UczestnictwoId, PytanieId])
 }
 
 model Uczestnictwo {
-  UczestnictwoWartoscTekstowa String @unique
-  UczestnictwoId Int @id @default(autoincrement())
+  UczestnictwoId String @id @default(uuid())
   startedAt DateTime @default(now())
   completedAt DateTime?
   Uzytkownik Uzytkownik @relation(fields: [UzytkownikId], references: [UzytkownikId], onDelete: Cascade)
   UzytkownikId String
   Test Test @relation(fields: [TestId], references: [TestId], onDelete: Cascade)
-  TestId Int
+  TestId String
   CzyZakonczono Boolean @default(false)
+  Wyniki WynikProfilu[]
   OdpowiedziUzytkownika OdpowiedzUzytkownika[]
   Komentarze Komentarz[]
   Ocena Ocena?
 }
 
 model Profil {
-  ProfilWartoscTekstowa String @unique
+  ProfilId String @id @default(uuid())
+  ProfilWartoscTekstowa String 
   ProfilOpis String?
   ProfilAvatar String?
-  ProfilId Int @id @default(autoincrement())
   Test Test @relation(fields: [TestId], references: [TestId], onDelete: Cascade)
-  TestId Int
+  TestId String
   Powiazania PowiazanieOdpowiedziZProfilem[]
+  Wyniki WynikProfilu[]
+  @@unique([TestId, ProfilWartoscTekstowa])
 }
 
 model PowiazanieOdpowiedziZProfilem {
-  PowiazanieOdpowiedziZProfilemId Int @id @default(autoincrement())
+  PowiazanieOdpowiedziZProfilemId String @id @default(uuid())
   Profil Profil @relation(fields: [ProfilId], references: [ProfilId], onDelete: Cascade)
-  ProfilId Int               
+  ProfilId String               
   Odpowiedz Odpowiedz @relation(fields: [OdpowiedzId], references: [OdpowiedzId], onDelete: Cascade)
-  OdpowiedzId Int 
-  StopienPowiazania StopienPowiazania @relation(fields: [StopienPowiazaniaId], references: [StopienPowiazaniaId])
-  StopienPowiazaniaId Int               
+  OdpowiedzId String             
   WartoscStopniaPowiazania Int
+  @@unique([ProfilId, OdpowiedzId])
 }
 
-model StopienPowiazania {
-  StopienPowiazaniaWartoscTekstowa String @unique
-  StopienPowiazaniaId Int @id @default(autoincrement())
-  Powiazania PowiazanieOdpowiedziZProfilem[]
-}
 
 
 model Komentarz {
+  KomentarzId String @id @default(uuid())
   KomentarzWartoscTekstowa String
   createdAt DateTime @default(now())
-  KomentarzId Int @id @default(autoincrement())
   Uczestnictwo Uczestnictwo @relation(fields: [UczestnictwoId], references: [UczestnictwoId], onDelete: Cascade)
-  UczestnictwoId Int          
-  KomentarzNadrzednyId Int?
+  UczestnictwoId String          
   KomentarzNadrzedny Komentarz? @relation("ThreadedComments", fields: [KomentarzNadrzednyId], references: [KomentarzId], onDelete: Cascade)
+  KomentarzNadrzednyId String?
   OdpowiedziKomentarze Komentarz[] @relation("ThreadedComments")
+  Uzytkownik Uzytkownik @relation(fields: [UzytkownikId], references: [UzytkownikId], onDelete: Cascade)
+  UzytkownikId String
 }
 
 model Ocena {
+  OcenaId String @id @default(uuid())
   OcenaWartoscTekstowa String 
-  OcenaAvatar String?
-  OcenaId Int @id @default(autoincrement())
   Uczestnictwo Uczestnictwo @relation(fields: [UczestnictwoId], references: [UczestnictwoId], onDelete: Cascade)
-  UczestnictwoId Int @unique    
+  UczestnictwoId String @unique    
 }
 
 model Kategoria{
+  KategoriaId String @id @default(uuid())
   KategoriaWartoscTekstowa String @unique
   KategoriaOpis String?
-  KategoriaId Int @id @default(autoincrement())
   KategorieTestu KategoriaTestu[]
 }
 
 model KategoriaTestu {
-  KategoriaTestuId Int  @id @default(autoincrement())
+  KategoriaTestuId String  @id @default(uuid())
   Test Test @relation(fields: [TestId], references: [TestId], onDelete: Cascade)
-  TestId Int
+  TestId String
   Kategoria Kategoria @relation(fields: [KategoriaId], references: [KategoriaId], onDelete: Cascade)
-  KategoriaId Int 
+  KategoriaId String 
   @@unique([TestId, KategoriaId])
 }
 
+model WynikProfilu {
+  WynikProfiluId String       @id @default(uuid())
+  Uczestnictwo   Uczestnictwo @relation(fields: [UczestnictwoId], references: [UczestnictwoId], onDelete: Cascade)
+  UczestnictwoId String
+  Profil         Profil       @relation(fields: [ProfilId], references: [ProfilId], onDelete: Cascade)
+  ProfilId       String
+  Punkty         Int          
+  Procent        Float?       
+
+  @@unique([UczestnictwoId, ProfilId])
+}
 
