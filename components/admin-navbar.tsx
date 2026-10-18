@@ -27,7 +27,7 @@ export default async function AdminNavBar() {
             <Link href="/admin/monitoring" className="text-ice transition-colors hover:text-white">
               Śledzenie Wyników
             </Link>
-            <Link href="/admin/tests" className="text-ice transition-colors hover:text-white">
+            <Link href="/admin/tests/create" className="text-ice transition-colors hover:text-white">
               Nowy Test
             </Link>
           </nav>

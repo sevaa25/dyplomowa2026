@@ -1,13 +1,36 @@
 import AdminNavBar from "@/components/admin-navbar"
 import Footer from "@/components/footer"
+import TestList from "@/components/test-list"
+import prisma from "@/lib/prisma"
 
-export default function TestsPage(){
+export default async function TestsPage(){
+
+    const tests = await prisma.test.findMany({
+        orderBy: {updatedAt: "desc"},
+        include: {
+            Uzytkownik: {
+                select: {Imie: true, Email: true}
+            },
+            KategorieTestu: {
+                include: {
+                    Kategoria: {
+                        select: {KategoriaId: true, KategoriaWartoscTekstowa: true}
+                    }
+                }
+            }
+        }
+    });
+
+    const categories = await prisma.kategoria.findMany({
+        select: { KategoriaId: true, KategoriaWartoscTekstowa: true },
+        orderBy: { KategoriaWartoscTekstowa: "asc"}
+    })
+
     return (
         <div className="flex min-h-screen flex-col bg-background text-foreground">
             <AdminNavBar/>
             <main className="flex flex-1 flex-col">
-                <h3 className="flex items-center justify-center mt-4 font-bold text-lg">Wybierz test</h3>
-                
+                <TestList existingTests={tests} existingCategories={categories} isAdmin={true} baseHref="/admin/tests"/>
             </main>
             <Footer/>
         </div>
