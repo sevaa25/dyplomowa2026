@@ -1,7 +1,7 @@
 "use server"
 
 import { auth } from "@/auth";
-import SignOutButton from "@/components/sign-out-button";
+import SignOutButton from "@/components/auth/sign-out-button";
 import Image from "next/image";
 import Link from "next/link";
 

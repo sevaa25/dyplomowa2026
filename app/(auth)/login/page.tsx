@@ -1,7 +1,7 @@
 "use client"
 import { useActionState } from "react";
 import { credentialslogin } from "@/actions/auth";
-import SignInButton from "@/components/sign-in-button";
+import SignInButton from "@/components/auth/sign-in-button";
 import Link from "next/link";
 
 

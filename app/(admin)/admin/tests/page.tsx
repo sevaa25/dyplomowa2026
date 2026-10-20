@@ -1,6 +1,6 @@
-import AdminNavBar from "@/components/admin-navbar"
+import AdminNavBar from "@/components/admin/admin-navbar"
 import Footer from "@/components/footer"
-import TestList from "@/components/test-list"
+import TestList from "@/components/shared/test-list"
 import prisma from "@/lib/prisma"
 
 export default async function TestsPage(){

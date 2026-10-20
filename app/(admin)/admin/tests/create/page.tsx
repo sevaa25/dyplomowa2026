@@ -1,6 +1,6 @@
-import AdminNavBar from "@/components/admin-navbar";
+import AdminNavBar from "@/components/admin/admin-navbar";
 import Footer from "@/components/footer";
-import TestCategorySelect from "@/components/test-category-selector";
+import TestCategorySelect from "@/components/shared/test-category-selector";
 
 export default function TestCration(){
     return (
