@@ -20,15 +20,20 @@ interface TestListProps {
   baseHref?: string
 }
 
-export default function TestList({existingTests, existingCategories, isAdmin = false, baseHref = isAdmin ? "/admin/tests" : "/tests"}: TestListProps) {
+export default function TestList({
+  existingTests,
+  existingCategories,
+  isAdmin = false,
+  baseHref = isAdmin ? "/admin/tests" : "/tests",
+}: TestListProps) {
   const [currentPage, setCurrentPage] = useState(1)
   const [searchQuery, setSearchQuery] = useState("")
   const [appliedSearch, setAppliedSearch] = useState("")
   const [selectedCategories, setSelectedCategories] = useState<string[]>([])
-  const [testRecency, setTestRecency] = useState("all")
-  const [testStatus, setTestStatus] = useState<string>(isAdmin ? "ALL" : "OPUBLIKOWANY")
+  const [testRecency, setTestRecency] = useState("")
+  const [testStatus, setTestStatus] = useState<string>("")
 
-  const handleSearch = (e: React.SubmitEvent) => {
+  const handleSearch = (e: React.FormEvent) => {
     e.preventDefault()
     setAppliedSearch(searchQuery.trim().toLowerCase())
     setCurrentPage(1)
@@ -42,38 +47,41 @@ export default function TestList({existingTests, existingCategories, isAdmin = f
   }
 
   const toggleStatus = (status: string) => {
-    setTestStatus(status);
-    setCurrentPage(1);
+    setTestStatus(status)
+    setCurrentPage(1)
   }
 
   const toggleRecency = (timerange: string) => {
-    setTestRecency(timerange);
-    setCurrentPage(1);
+    setTestRecency(timerange)
+    setCurrentPage(1)
   }
 
   const resetFilters = () => {
     setSearchQuery("")
     setAppliedSearch("")
     setSelectedCategories([])
-    setTestRecency("all")
-    setTestStatus(isAdmin ? "ALL" : "OPUBLIKOWANY")
+    setTestRecency("")
+    setTestStatus("")
     setCurrentPage(1)
   }
 
   const filteredTests = useMemo(() => {
-    const now = new Date().getTime();
+    const now = new Date().getTime()
 
     return existingTests.filter((test) => {
-
       if (!isAdmin && test.Stan !== "OPUBLIKOWANY") return false
-      if (isAdmin && testStatus !== "ALL" && test.Stan !== testStatus) return false
-      if (appliedSearch && !test.Nazwa.toLowerCase().includes(appliedSearch)) return false;
-      if (selectedCategories.length > 0 &&
-            !test.KategorieTestu.some(({ Kategoria }) => selectedCategories.includes(Kategoria.KategoriaWartoscTekstowa)) ) {
+      if (isAdmin && testStatus && testStatus !== "ALL" && test.Stan !== testStatus) return false
+      if (appliedSearch && !test.Nazwa.toLowerCase().includes(appliedSearch)) return false
+      if (
+        selectedCategories.length > 0 &&
+        !test.KategorieTestu.some(({ Kategoria }) =>
+          selectedCategories.includes(Kategoria.KategoriaWartoscTekstowa)
+        )
+      ) {
         return false
       }
 
-      if (testRecency !== "all") {
+      if (testRecency && testRecency !== "all") {
         const maxDays = RECENCY_DAYS[testRecency]
         if (maxDays) {
           const testDate = new Date(test.updatedAt || test.createdAt).getTime()
@@ -92,87 +100,95 @@ export default function TestList({existingTests, existingCategories, isAdmin = f
   }, [filteredTests, currentPage])
 
   return (
-    <section className="flex flex-1 flex-col items-center justify-start px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mb-6 w-full max-w-7xl text-center">
-        <h1 className="text-xl font-extrabold tracking-tight text-neutral-950 sm:text-2xl">
+    <section className="flex flex-1 flex-col items-center justify-start px-4 py-4 sm:px-6 sm:py-6 lg:px-8">
+      <div className="mb-4 w-full max-w-screen-2xl text-center">
+        <h1 className="text-lg font-bold tracking-tight text-neutral-900 sm:text-xl">
           {isAdmin ? "Panel Zarządzania Testami" : "Dostępne Testy Psychologiczne"}
         </h1>
+        <p className="mt-0.5 text-xs text-neutral-500">
+          Przeglądaj bazę kwestionariuszy, filtruj po kategoriach lub wyszukaj konkretny test.
+        </p>
       </div>
 
-      <div className="grid w-full max-w-7xl grid-cols-1 border-2 border-black bg-white text-black shadow-xl lg:grid-cols-10">        
-        <div className="flex flex-col justify-between border-b-2 border-black p-5 sm:p-7 lg:col-span-7 lg:border-b-0 lg:border-r-2">
+      <div className="grid w-full max-w-screen-2xl grid-cols-1 overflow-hidden rounded-2xl border border-neutral-200/90 bg-white text-black shadow-xl lg:grid-cols-12">        
+        <div className="flex flex-col justify-between border-b border-neutral-200/80 p-5 sm:p-7 lg:col-span-9 lg:border-b-0 lg:border-r">
           <div>
-            <div className="mb-4 flex items-center justify-between border-b border-black/15 pb-3">
-              <span className="text-xs font-semibold uppercase tracking-wider text-neutral-600">
+            <div className="mb-4 flex items-center justify-between border-b border-neutral-100 pb-3">
+              <span className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
                 Znaleziono: {filteredTests.length} {filteredTests.length === 1 ? "test" : "testów"}
               </span>
 
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-mono font-medium text-neutral-700">
+              <div className="flex items-center gap-2.5">
+                <span className="text-xs font-mono font-medium text-neutral-600">
                   Strona {currentPage} z {totalPages}
                 </span>
-                <div className="inline-flex border border-black bg-white">
+                <div className="flex items-center gap-1">
                   <Button type="button" variant="ghost" size="icon"
-                    className="h-7 w-7 rounded-none hover:bg-neutral-100 disabled:opacity-40"
+                    className="h-7 w-7 rounded-md bg-cyan-600 text-white transition-colors hover:bg-cyan-700 disabled:bg-neutral-200 disabled:text-neutral-400 disabled:cursor-not-allowed"
                     onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                    disabled={currentPage === 1}>
-                        <ChevronLeft className="h-4 w-4" />
+                    disabled={currentPage === 1} aria-label="Poprzednia strona">
+                    <ChevronLeft className="h-4 w-4 stroke-[2.5]" />
                   </Button>
 
-                  <div className="w-[1px] bg-black" />
-
                   <Button type="button" variant="ghost" size="icon"
-                    className="h-7 w-7 rounded-none hover:bg-neutral-100 disabled:opacity-40"
+                    className="h-7 w-7 rounded-md bg-cyan-600 text-white transition-colors hover:bg-cyan-700 disabled:bg-neutral-200 disabled:text-neutral-400 disabled:cursor-not-allowed"
                     onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                    disabled={currentPage === totalPages}>
-                        <ChevronRight className="h-4 w-4" />
+                    disabled={currentPage === totalPages} aria-label="Następna strona">
+                    <ChevronRight className="h-4 w-4 stroke-[2.5]" />
                   </Button>
                 </div>
               </div>
             </div>
 
-            <div className="flex flex-col gap-2.5">
+            <div className="flex flex-col gap-3">
               {paginatedTests.length > 0 ? (
                 paginatedTests.map((test) => (
                   <article
                     key={test.TestId}
-                    className="group flex flex-col justify-between border border-neutral-300 bg-white p-3.5 transition-colors hover:border-black hover:bg-neutral-50/70">
-
+                    className="group flex flex-col justify-between rounded-xl border border-neutral-200 bg-white p-4 shadow-md transition-all duration-200 hover:border-cyan-500 hover:bg-cyan-50/60">
+                    
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2.5">
                         <Link href={`${baseHref}/${test.TestId}`}
                           className="text-base font-bold text-blue-600 transition-colors hover:text-blue-800 hover:underline">
                           {test.Nazwa}
                         </Link>
 
-                        <span className="border border-black/30 bg-neutral-100 px-1.5 py-0.5 text-[11px] font-mono font-semibold text-neutral-800">
+                        <span className="rounded-md border border-neutral-200/80 bg-neutral-50 px-1.5 py-0.5 text-[11px] font-mono font-semibold text-neutral-700 shadow-2xs">
                           v{test.Wersja}
                         </span>
+
                         {isAdmin && (
-                            <span className="border border-black/30 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider">
-                                {test.Stan}
-                            </span>
+                          <span
+                            className={`rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider border shadow-2xs ${
+                              test.Stan === "OPUBLIKOWANY" ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                : test.Stan === "BRUDNOPIS" ? "bg-amber-50 text-amber-800 border-amber-200"
+                                : "bg-neutral-100 text-neutral-600 border-neutral-200"
+                            }`}>
+                            {test.Stan}
+                          </span>
                         )}
                       </div>
 
-                      <span className="text-xs text-neutral-600">
+                      <span className="text-xs text-neutral-500">
                         Autor:{" "}
-                        <strong className="font-medium text-neutral-900">
+                        <strong className="font-medium text-neutral-800">
                           {test.Uzytkownik.Imie || test.Uzytkownik.Email}
                         </strong>
                       </span>
                     </div>
 
                     <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-                      <span className="text-[11px] font-semibold text-neutral-500">
+                      <span className="text-[11px] font-medium text-neutral-400">
                         Kategorie:
                       </span>
                       {test.KategorieTestu.length > 0 ? (
                         test.KategorieTestu.map(({ Kategoria }) => (
                           <span
                             key={Kategoria.KategoriaId}
-                            className="inline-flex items-center border border-neutral-300 bg-neutral-100 px-2 py-0.5 text-[11px] font-medium text-neutral-700">
-                                {Kategoria.KategoriaWartoscTekstowa}
+                            className="inline-flex items-center rounded-md border border-neutral-200/70 bg-neutral-50 px-2 py-0.5 text-[11px] font-medium text-neutral-700 shadow-2xs"
+                          >
+                            {Kategoria.KategoriaWartoscTekstowa}
                           </span>
                         ))
                       ) : (
@@ -184,52 +200,47 @@ export default function TestList({existingTests, existingCategories, isAdmin = f
                   </article>
                 ))
               ) : (
-                <div className="border border-dashed border-neutral-300 py-12 text-center text-sm text-neutral-500">
+                <div className="rounded-xl border border-dashed border-neutral-200 py-12 text-center text-sm text-neutral-400">
                   Brak testów spełniających wybrane kryteria filtrów.
                 </div>
               )}
             </div>
           </div>
-
-          <div className="mt-4 pt-3 text-right">
-            <span className="text-[11px] text-neutral-400">
-              Wyświetlanie maksymalnie 7 testów na stronę
-            </span>
-          </div>
         </div>
 
-        <div className="flex flex-col gap-6 bg-neutral-50/50 p-5 sm:p-7 lg:col-span-3">
-          <div className="flex items-center justify-between border-b border-black pb-2">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-black">
+        <div className="flex flex-col gap-4 bg-[#d9eff7] p-5 sm:p-6 lg:col-span-3">
+          <div className="flex items-center justify-between border-b border-cyan-900/10 pb-2">
+            <h3 className="text-sm font-bold uppercase tracking-wider text-cyan-950">
               Filtry
             </h3>
-            <Button type="button" variant="ghost" size="sm" onClick={resetFilters}
-              className="h-7 rounded-none text-xs font-medium text-neutral-600 hover:bg-neutral-200/50 hover:text-black">
-                Wyczyść filtry
+            <Button type="button"variant="ghost" size="sm"
+              onClick={resetFilters}
+              className="h-7 text-xs font-semibold text-cyan-900 hover:bg-white/80 hover:text-cyan-950">
+              Wyczyść filtry
             </Button>
           </div>
 
-          <form onSubmit={handleSearch} className="flex gap-1.5">
+          <form onSubmit={handleSearch} className="flex gap-1.5 rounded-xl border border-cyan-800/10 bg-white p-2.5 shadow-sm">
             <Input type="text" placeholder="Nazwa testu..." value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-9 rounded-none border-black bg-white text-sm focus-visible:ring-black"/>
+              className="h-8 rounded-lg border-neutral-200 bg-white text-xs focus-visible:ring-cyan-500"/>
             <Button type="submit"
-              className="h-9 rounded-none border border-black bg-black px-3 text-white hover:bg-neutral-800">
-                <Search className="h-4 w-4" />
+              className="h-8 rounded-lg bg-cyan-700 px-2.5 text-white hover:bg-cyan-800"
+              aria-label="Szukaj">
+              <Search className="h-3.5 w-3.5" />
             </Button>
           </form>
 
           {isAdmin && (
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold uppercase tracking-wider text-neutral-700">
+            <div className="space-y-1.5 rounded-xl border border-cyan-800/10 bg-white p-3 shadow-sm">
+              <label className="text-[11px] font-bold uppercase tracking-wider text-neutral-600">
                 Stan Testu
               </label>
-              <Select value={testStatus}
-                onValueChange={(val) => toggleStatus(val ?? "")}>
-                <SelectTrigger className="h-9 w-full rounded-none border-black bg-white text-xs">
-                  <SelectValue placeholder="Wybierz status" />
+              <Select value={testStatus} onValueChange={(val) => toggleStatus(val ?? "")}>
+                <SelectTrigger className="h-8 w-full rounded-lg border-neutral-200 bg-white text-xs focus:ring-cyan-500">
+                  <SelectValue placeholder="Wybierz stan testu" />
                 </SelectTrigger>
-                <SelectContent className="rounded-none border-black">
+                <SelectContent className="rounded-lg border-neutral-200">
                   <SelectItem value="ALL">Wszystkie stany</SelectItem>
                   <SelectItem value="OPUBLIKOWANY">Opublikowane</SelectItem>
                   <SelectItem value="BRUDNOPIS">Brudnopisy</SelectItem>
@@ -239,16 +250,15 @@ export default function TestList({existingTests, existingCategories, isAdmin = f
             </div>
           )}
 
-          <div className="space-y-1.5">
-            <label className="text-xs font-bold uppercase tracking-wider text-neutral-700">
+          <div className="space-y-1.5 rounded-xl border border-cyan-800/10 bg-white p-3 shadow-sm">
+            <label className="text-[11px] font-bold uppercase tracking-wider text-neutral-600">
               Świeżość
             </label>
-            <Select value={testRecency}
-              onValueChange={(val) => toggleRecency(val ?? "")}>
-              <SelectTrigger className="h-9 w-full rounded-none border-black bg-white text-xs">
-                <SelectValue placeholder="Aktualność testu" />
+            <Select value={testRecency} onValueChange={(val) => toggleRecency(val ?? "")}>
+              <SelectTrigger className="h-8 w-full rounded-lg border-neutral-200 bg-white text-xs focus:ring-cyan-500">
+                <SelectValue placeholder="Wybierz świeżość" />
               </SelectTrigger>
-              <SelectContent className="rounded-none border-black">
+              <SelectContent className="rounded-lg border-neutral-200">
                 <SelectItem value="all">Wszystkie (bez limitu)</SelectItem>
                 <SelectItem value="1d">Ostatnie 24 godziny</SelectItem>
                 <SelectItem value="7d">Ostatni tydzień</SelectItem>
@@ -258,19 +268,20 @@ export default function TestList({existingTests, existingCategories, isAdmin = f
             </Select>
           </div>
 
-          <div className="space-y-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-neutral-700">
+          <div className="space-y-2 rounded-xl border border-cyan-800/10 bg-white p-3 shadow-sm">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-600">
               Kategorie
             </span>
-            <div className="flex max-h-48 flex-col gap-2.5 overflow-y-auto border border-black/20 bg-white p-3">
+            <div className="flex max-h-48 flex-col gap-2.5 overflow-y-auto border-t border-neutral-100 pt-2.5">
               {existingCategories.map((cat) => (
                 <label
                   key={cat.KategoriaId}
-                  className="flex cursor-pointer items-center gap-2.5 text-xs text-neutral-800 hover:text-black">
+                  className="flex cursor-pointer items-center gap-2.5 text-xs text-neutral-800 hover:text-neutral-950">
                   <Checkbox
                     checked={selectedCategories.includes(cat.KategoriaWartoscTekstowa)}
                     onCheckedChange={() => toggleCategory(cat.KategoriaWartoscTekstowa)}
-                    className="rounded-none border-black data-[state=checked]:bg-black data-[state=checked]:text-white"/>
+                    className="h-4 w-4 rounded border-neutral-300 transition-colors data-[state=checked]:border-cyan-600 data-[state=checked]:bg-cyan-600 data-[state=checked]:text-white focus-visible:ring-cyan-500"
+                  />
                   <span className="select-none leading-none">
                     {cat.KategoriaWartoscTekstowa}
                   </span>
@@ -279,7 +290,6 @@ export default function TestList({existingTests, existingCategories, isAdmin = f
             </div>
           </div>
         </div>
-
       </div>
     </section>
   )
