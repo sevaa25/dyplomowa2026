@@ -1,7 +1,8 @@
 import AdminNavBar from "@/components/admin/admin-navbar";
 import TestWizard from "@/components/admin/test-creator/test-wizard";
 import Footer from "@/components/footer";
-import { categories } from "@/data/categories-ui";
+import {dto_categories } from "@/data/categories-ui";
+import { categories } from "@/data/tests-data";
 import { notFound } from "next/navigation";
 
 interface TestCreatorPageProps {
@@ -10,9 +11,10 @@ interface TestCreatorPageProps {
 
 export default async function TestCreatorPage({params}: TestCreatorPageProps){
     const { category } = await params;
-    const isCategoryMatching = categories.find((cat) => cat.slug === category);
+    const dto_category = dto_categories.find((cat)=> cat.slug === category)
+    const categoryMatched = categories.find((cat) => cat.name === dto_category?.name);
 
-    if(!isCategoryMatching){
+    if(!categoryMatched){
         notFound();
     }
 
@@ -20,7 +22,7 @@ export default async function TestCreatorPage({params}: TestCreatorPageProps){
         <div className="flex min-h-screen flex-col bg-background text-foreground">
             <AdminNavBar/>
             <main className="flex flex-1 flex-col">
-                <TestWizard/>
+                <TestWizard initialCategory={categoryMatched}/>
             </main>
             <Footer/>
         </div>

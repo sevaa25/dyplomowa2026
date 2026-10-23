@@ -1,4 +1,4 @@
-export const categories = [
+export const dto_categories = [
   {
     name: "Testy Inteligencji",
     slug: "inteligencja",
