@@ -8,7 +8,7 @@ export default function TestCategorySelect() {
     <section className="flex flex-1 items-center justify-center px-4 py-8 sm:px-6 lg:px-8">
       <div className="grid w-full max-w-7xl grid-cols-1 overflow-hidden rounded-[2.5rem] border border-navy/40 bg-navy/40 shadow-2xl gap-[1px] sm:grid-cols-2 lg:grid-cols-3">
         {categories.map((category) => (
-          <Link key={category.slug} href={`/admin/tests/new/${category.slug}`}
+          <Link key={category.slug} href={`/admin/tests/create/${category.slug}`}
             className="group relative h-64 sm:h-72 w-full overflow-hidden bg-navy-dark">
             <div className="absolute inset-0 h-full w-full">
               <Image src={category.imageSrc} alt={category.name}
