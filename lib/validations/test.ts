@@ -8,7 +8,7 @@ export const CategorySchema = z.object({
 
 export const AnswerProfileConnectionSchema = z.object({
     profile: z.string().min(3, "Minimalna długość profilu: 3"),
-    weight: z.number().int("Waga musi być liczbą całkowitą"),
+    weight: z.number().int("Waga musi być liczbą całkowitą").min(-100, "Minimalna waga to -100").max(100, "Maksymalna waga to 100"),
     
 })
 
@@ -19,7 +19,7 @@ export const AnswerSchema = z.object({
 
 export const QuestionSchema = z.object({
     text: z.string().min(3, "Minimalna długość pytania: 3 litery"),
-    description: z.string().optional(),
+    description: z.string().optional().nullable(),
     answers: z.array(AnswerSchema).min(2, "Pytanie musi zawierać przynajmniej dwie odpowiedzi")
 })
 
