@@ -16,6 +16,8 @@ const buttonVariants = cva(
           "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
         destructive:
           "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
+        success:
+          "bg-emerald-500/20 text-emerald-600 hover:bg-emerald-500/30 hover:text-emerald-700 focus-visible:border-emerald-500/40 focus-visible:ring-emerald-500/20 dark:bg-emerald-500/20 dark:text-emerald-400 dark:hover:bg-emerald-500/30 dark:hover:text-emerald-300 dark:focus-visible:ring-emerald-500/40",
         link: "text-primary underline-offset-4 hover:underline",
         gold: "bg-gold text-black font-medium hover:bg-gold/90 shadow-sm rounded-md transition-colors",
         maroon: "rounded-md bg-maroon text-gold font-medium hover:bg-maroon-hover shadow-md transition-colors px-4 py-2",
