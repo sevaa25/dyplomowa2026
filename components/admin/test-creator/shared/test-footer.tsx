@@ -8,10 +8,11 @@ import { useRouter } from "next/navigation";
 
 interface TestFooterProps{
     step: TestCreationStep;
-    handleStepChange: (newStep: TestCreationStep) => void;
+    moveBack: () => void;
+    moveForward: () => void
 }
 
-export default function TestFooter({step, handleStepChange}: TestFooterProps){
+export default function TestFooter({step, moveBack, moveForward}: TestFooterProps){
     const router = useRouter();
 
     return(
@@ -25,7 +26,7 @@ export default function TestFooter({step, handleStepChange}: TestFooterProps){
                     </Button>
                 ): (
                     <Button type="button" variant="destructive"
-                        onClick={() => handleStepChange((step - 1) as TestCreationStep )}>
+                        onClick={moveBack}>
                         <ArrowLeft className="mr-1.5 h-4 w-4"/>
                         Wstecz
                     </Button>
@@ -39,7 +40,7 @@ export default function TestFooter({step, handleStepChange}: TestFooterProps){
                     </Button>
                 ): (
                     <Button type="button" variant = "success"
-                        onClick={() => handleStepChange((step + 1) as TestCreationStep )}>
+                        onClick={moveForward}>
                         <ArrowRight className="mr=1.5 h-4 w-4"/>
                         Dalej
                     </Button>

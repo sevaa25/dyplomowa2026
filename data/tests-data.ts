@@ -2,9 +2,9 @@ import { CategoryDto, TestDto } from "@/lib/validations/test";
 import { generateMultipleChoiceQuestion } from "@/lib/test-utilities";
 
 export const TEST_CREATION_STEPS = [
-  { id: 1, title: "Metadane Testu", description: "Nazwa, opis, definicja profili oraz kategorii testu" },
-  { id: 2, title: "Kreator Pytań", description: "Generowanie listy pytań wraz z odpowiedziami, warunkami oceniania oraz profilowanymi cechami " },
-  { id: 3, title: "Podgląd i Publikacja", subtitle: "Weryfikacja utworzonego testu przed publikacją" },
+  { id: 1, title: "Metadane Testu" },
+  { id: 2, title: "Kreator Pytań" },
+  { id: 3, title: "Podgląd i Publikacja" },
 ];
 
 export type TestCreationStep = 1 | 2 | 3;

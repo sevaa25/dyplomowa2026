@@ -8,14 +8,13 @@ import {FormProvider, useForm} from "react-hook-form"
 import TestProgressBar from "./shared/test-progressbar";
 import TestFooter from "./shared/test-footer";
 import { TestCreationStep } from "@/data/tests-data";
+import TestMetadata from "./test-metadata";
+import TestQuestionList from "./test-questionlist";
+import TestPreview from "./test-preview";
 
 interface TestWizardProps {
   initialCategory: CategoryDto;
 }
-
-
-
-
 
 export default function TestWizard({initialCategory}: TestWizardProps){
     const [creationStep, setCreationStep] = useState<TestCreationStep>(1);
@@ -35,11 +34,25 @@ export default function TestWizard({initialCategory}: TestWizardProps){
             },
         });
 
+    const handleStepBack = () => {
+        setCreationStep((prev) => (prev > 1 ? (prev - 1) as TestCreationStep : prev));
+    };
+
+    const handleStepForward = () => {
+        setCreationStep((prev) => (prev < 3 ? (prev + 1) as TestCreationStep : prev));
+    }
+
     return(
         <FormProvider {...form}>
             <form className="mx-auto w-full max-w-5xl space-y-8">
-                <TestProgressBar step={creationStep}/> {/* get back to work here */}
-                <TestFooter step={creationStep} handleStepChange={setCreationStep}/>
+                <TestProgressBar step={creationStep} handleStepChange={setCreationStep}/>
+                <div className="min-h-auto">
+                    {creationStep === 1 && <TestMetadata/>}
+                    {creationStep === 2 && <TestQuestionList/>}
+                    {creationStep === 3 && <TestPreview/>} 
+                </div>
+
+                <TestFooter step={creationStep} moveBack={handleStepBack} moveForward={handleStepForward} />
             </form>
         </FormProvider>
     )
