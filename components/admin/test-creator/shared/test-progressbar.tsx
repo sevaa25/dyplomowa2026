@@ -11,7 +11,7 @@ interface TestProgressBarProps {
 
 export default function TestProgressBar({step, handleStepChange}: TestProgressBarProps){
     return(
-        <div className="flex flex-col gap-4 rounded-sm border border-border bg-card p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div className="flex flex-col gap-4 border-b border-border bg-muted/10 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
             <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-3">
                 {TEST_CREATION_STEPS.map((s) => {
                     const isActive = step === s.id;

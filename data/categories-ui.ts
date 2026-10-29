@@ -1,3 +1,5 @@
+import { cva } from "class-variance-authority";
+
 export const dto_categories = [
   {
     name: "Testy Inteligencji",
@@ -78,3 +80,21 @@ export const dto_categories = [
     },
   },
 ]
+
+
+export const categoryCardVariants = cva(
+  "flex cursor-pointer items-start justify-between rounded-lg border p-3 text-left transition-all",
+  {
+    variants: {
+      isSelected: {
+        true: "border-primary bg-primary/10 ring-1 ring-primary",
+        false: "border-border bg-background hover:bg-muted/50",
+      },
+    },
+    defaultVariants: {
+      isSelected: false,
+    },
+  }
+);
+
+

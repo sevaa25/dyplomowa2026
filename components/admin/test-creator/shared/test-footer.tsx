@@ -16,7 +16,7 @@ export default function TestFooter({step, moveBack, moveForward}: TestFooterProp
     const router = useRouter();
 
     return(
-        <div className="sticky bottom-0 flex items-center justify-between rounded-sm border border-border bg-card/95 p-2 shadow-lg backdrop-blur">
+        <div className="sticky bottom-0 flex items-center justify-between border-t border-border bg-card/95 p-4 backdrop-blur">
             <div>
                 {step == 1 ? (
                     <Button type="button" variant="destructive"
