@@ -11,6 +11,7 @@ import { TestCreationStep } from "@/data/tests-data";
 import TestMetadata from "./test-metadata";
 import TestQuestionList from "./test-questionlist";
 import TestPreview from "./test-preview";
+import { toast } from "@/components/ui/toast";
 
 interface TestWizardProps {
   initialCategory: CategoryDto;
@@ -18,10 +19,7 @@ interface TestWizardProps {
 
 export default function TestWizard({ initialCategory }: TestWizardProps) {
   const [creationStep, setCreationStep] = useState<TestCreationStep>(1);
-
-  const form = useForm<TestDto>({
-    resolver: zodResolver(TestSchema),
-    mode: "onSubmit",
+  const form = useForm<TestDto>({ resolver: zodResolver(TestSchema), mode: "onSubmit",
     defaultValues: {
       name: "",
       description: "",
@@ -41,8 +39,23 @@ export default function TestWizard({ initialCategory }: TestWizardProps) {
     setCreationStep((prev) => (prev > 1 ? ((prev - 1) as TestCreationStep) : prev));
   };
 
-  const handleStepForward = () => {
-    setCreationStep((prev) => (prev < 3 ? ((prev + 1) as TestCreationStep) : prev));
+  const handleStepForward = async () => {
+    if(creationStep === 1){
+        const isStep1Valid = await form.trigger(["name","description","categories","profiles"]);
+
+        if(isStep1Valid) {
+            setCreationStep(2);
+            window.scrollTo({top: 0, behavior: "smooth"});
+        }
+        else {
+            toast.add({ type: "error", description: "Popraw błędy w kroku 1 przez przejściem dalej" });
+
+        }
+    }
+    else{
+        setCreationStep((prev) => (prev < 3 ? ((prev + 1) as TestCreationStep) : prev));
+    }
+    
   };
 
   return (

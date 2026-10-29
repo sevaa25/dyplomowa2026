@@ -13,20 +13,12 @@ import { categories as basicCategories } from "@/data/tests-data";
 import { cn } from "@/lib/utils";
 
 export default function TestMetadata() {
-  const {
-    register,
-    control,
-    formState: { errors },
-    setValue,
-    getValues,
-  } = useFormContext<TestDto>();
-  const selectedCategories = useWatch({ control, name: "categories", defaultValue: [] }) ?? [];
+  const { register, formState: { errors }, setValue, getValues} = useFormContext<TestDto>();
+  const selectedCategories = useWatch({ name: "categories", defaultValue: [] }) ?? [];
   const { fields: profileFields, append: appendProfile, remove: removeProfile } = useFieldArray({
-    control,
     name: "profiles",
   });
   const previousProfileNames = useRef<Record<string, string>>({});
-
   const toggleCategory = (clickedCategory: CategoryDto) => {
     const doesExist = selectedCategories.some((c: CategoryDto) => c.name === clickedCategory.name);
     if (doesExist) {
@@ -69,10 +61,7 @@ export default function TestMetadata() {
 
     if (updatedCount > 0) {
       setValue("questions", updatedQuestions, { shouldDirty: true });
-      toast.add({
-        type: "info",
-        description: `Zaktualizowano nazwę profilu "${newName}" w ${updatedCount} powiązaniach.`,
-      });
+      toast.add({ type: "info", description: `Zaktualizowano nazwę profilu "${newName}" w ${updatedCount} powiązaniach.`});
     }
   };
 
@@ -101,7 +90,6 @@ export default function TestMetadata() {
 
   return (
     <div className="space-y-10">
-      {/* 1. SEKCJA GŁÓWNA - WYŚRODKOWANA */}
       <div className="space-y-6">
         <div className="text-center">
           <h2 className="text-xl font-bold uppercase tracking-wider text-foreground">
@@ -123,12 +111,7 @@ export default function TestMetadata() {
 
           <div className="space-y-2">
             <Label htmlFor="test-desc">Opis testu</Label>
-            <Textarea
-              id="test-desc"
-              placeholder="Wpisz opis testu (nieobowiązkowo)..."
-              rows={3}
-              {...register("description")}
-            />
+            <Textarea id="test-desc" placeholder="Wpisz opis testu (nieobowiązkowo)..." rows={3} {...register("description")}/>
             {errors.description && (
               <p className="text-xs font-medium text-destructive">{errors.description.message}</p>
             )}
@@ -136,7 +119,6 @@ export default function TestMetadata() {
         </div>
       </div>
 
-      {/* 2. SEKCJA KATEGORII Z MOCNYM AKCENTEM KOLORYSTYCZNYM */}
       <div className="border-t border-border pt-8 space-y-4">
         <div>
           <div className="flex items-center gap-2">
@@ -154,9 +136,7 @@ export default function TestMetadata() {
             const inputId = `cat-${cat.name}`;
 
             return (
-              <label
-                key={cat.name}
-                htmlFor={inputId}
+              <label key={cat.name} htmlFor={inputId}
                 className={cn(
                   "relative flex cursor-pointer items-center justify-between rounded-lg border-2 p-3.5 transition-all duration-150 select-none",
                   isSelected
@@ -164,13 +144,7 @@ export default function TestMetadata() {
                     : "border-border/60 bg-muted/20 text-muted-foreground hover:border-border hover:bg-muted/40 hover:text-foreground"
                 )}
               >
-                <input
-                  id={inputId}
-                  type="checkbox"
-                  className="sr-only"
-                  checked={isSelected}
-                  onChange={() => toggleCategory(cat)}
-                />
+                <input id={inputId} type="checkbox" className="sr-only" checked={isSelected} onChange={() => toggleCategory(cat)}/>
                 <span className="text-sm">{cat.name}</span>
                 <div
                   className={cn(
@@ -191,7 +165,6 @@ export default function TestMetadata() {
         )}
       </div>
 
-      {/* 3. SEKCJA PROFILI */}
       <div className="border-t border-border pt-8 space-y-4">
         <div className="flex flex-row items-center justify-between">
           <div>
@@ -216,16 +189,11 @@ export default function TestMetadata() {
             const nameRegister = register(`profiles.${index}.name`);
 
             return (
-              <div
-                key={field.id}
-                className="grid gap-3 rounded-lg border border-border bg-muted/20 p-4 sm:grid-cols-12 items-start"
-              >
+              <div key={field.id}
+                className="grid gap-3 rounded-lg border border-border bg-muted/20 p-4 sm:grid-cols-12 items-start">
                 <div className="space-y-1.5 sm:col-span-4">
                   <Label htmlFor={nameId} className="text-xs">Nazwa profilu #{index + 1}</Label>
-                  <Input
-                    id={nameId}
-                    placeholder="np. Refleksyjność poznawcza"
-                    {...nameRegister}
+                  <Input id={nameId} placeholder="np. Refleksyjność poznawcza" {...nameRegister}
                     onFocus={(e) => {
                       previousProfileNames.current[field.id] = e.target.value.trim();
                     }}
@@ -247,22 +215,14 @@ export default function TestMetadata() {
 
                 <div className="space-y-1.5 sm:col-span-7">
                   <Label htmlFor={descId} className="text-xs">Opis profilu</Label>
-                  <Input
-                    id={descId}
-                    placeholder="Krótki opis interpretacji tego wymiaru..."
-                    {...register(`profiles.${index}.description`)}
-                  />
+                  <Input id={descId} placeholder="Krótki opis interpretacji tego wymiaru..."
+                    {...register(`profiles.${index}.description`)}/>
                 </div>
 
                 <div className="flex items-center justify-end sm:col-span-1 pt-6">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
+                  <Button type="button" variant="ghost" size="icon"
                     className="h-9 w-9 text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"
-                    onClick={() => handleRemoveProfile(index)}
-                    title="Usuń profil"
-                  >
+                    onClick={() => handleRemoveProfile(index)} title="Usuń profil">
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>

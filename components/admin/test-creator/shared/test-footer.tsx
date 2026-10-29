@@ -19,14 +19,12 @@ export default function TestFooter({step, moveBack, moveForward}: TestFooterProp
         <div className="sticky bottom-0 flex items-center justify-between border-t border-border bg-card/95 p-4 backdrop-blur">
             <div>
                 {step == 1 ? (
-                    <Button type="button" variant="destructive"
-                        onClick={() => router.push("/admin/tests/create")}>
+                    <Button type="button" variant="destructive" onClick={() => router.push("/admin/tests/create")}>
                         <ArrowLeft className="mr-1.5 h-4 w-4"/>
                         Powrót to wyboru kategorii
                     </Button>
                 ): (
-                    <Button type="button" variant="destructive"
-                        onClick={moveBack}>
+                    <Button type="button" variant="destructive" onClick={moveBack}>
                         <ArrowLeft className="mr-1.5 h-4 w-4"/>
                         Wstecz
                     </Button>
@@ -34,13 +32,11 @@ export default function TestFooter({step, moveBack, moveForward}: TestFooterProp
             </div>
             <div className="">
                 {step == 3 ? (
-                    <Button type="button" variant="secondary"
-                        onClick={() => router.push("/admin/tests")}>
+                    <Button type="button" variant="secondary" onClick={() => router.push("/admin/tests")}>
                         Opublikuj test
                     </Button>
                 ): (
-                    <Button type="button" variant = "success"
-                        onClick={moveForward}>
+                    <Button type="button" variant = "success" onClick={moveForward}>
                         <ArrowRight className="mr=1.5 h-4 w-4"/>
                         Dalej
                     </Button>

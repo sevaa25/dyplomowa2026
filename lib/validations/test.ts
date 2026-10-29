@@ -24,12 +24,12 @@ export const QuestionSchema = z.object({
 })
 
 export const ProfileSchema = z.object({
-    name: z.string().min(3, "Minimalna długość profila: 3"),
+    name: z.string().min(3, "Podaj nazwę profila, przynajmniej 3 litery"),
     description: z.string().nullable().optional()
 })
 
 export const TestSchema = z.object({
-    name: z.string().min(3, "Minimalna długość nazwy testu: 3"),
+    name: z.string().min(3, "Podaj nazwę testu, przynajmniej 3 litery"),
     description: z.string().nullable().optional(),
     categories: z.array(CategorySchema).min(1, "Test musi zawierać przynajmniej jedną kategorię"),
     profiles: z.array(ProfileSchema).min(1, "Test musi zawierać przynajmniej jeden profil"),
