@@ -15,9 +15,7 @@ import { cn } from "@/lib/utils";
 export default function TestMetadata() {
   const { register, formState: { errors }, setValue, getValues} = useFormContext<TestDto>();
   const selectedCategories = useWatch({ name: "categories", defaultValue: [] }) ?? [];
-  const { fields: profileFields, append: appendProfile, remove: removeProfile } = useFieldArray({
-    name: "profiles",
-  });
+  const { fields: profileFields, append: appendProfile, remove: removeProfile } = useFieldArray({name: "profiles"});
   const previousProfileNames = useRef<Record<string, string>>({});
   const toggleCategory = (clickedCategory: CategoryDto) => {
     const doesExist = selectedCategories.some((c: CategoryDto) => c.name === clickedCategory.name);
@@ -26,17 +24,11 @@ export default function TestMetadata() {
         toast.add({ type: "error", description: "Test musi mieć przynajmniej jedną kategorię" });
         return;
       }
-      setValue(
-        "categories",
-        selectedCategories.filter((c: CategoryDto) => c.name !== clickedCategory.name),
-        { shouldDirty: true, shouldValidate: true }
-      );
-    } else {
-      setValue("categories", [...selectedCategories, clickedCategory], {
-        shouldDirty: true,
-        shouldValidate: true,
-      });
-    }
+      setValue("categories", selectedCategories.filter((c: CategoryDto) => c.name !== clickedCategory.name),
+        { shouldDirty: true, shouldValidate: true });
+    } 
+    else setValue("categories", [...selectedCategories, clickedCategory], { shouldDirty: true, shouldValidate: true});
+
   };
 
   const cascadeProfileRename = (oldName?: string, newName?: string) => {

@@ -9,7 +9,7 @@ import TestProgressBar from "./shared/test-progressbar";
 import TestFooter from "./shared/test-footer";
 import { TestCreationStep } from "@/data/tests-data";
 import TestMetadata from "./test-metadata";
-import TestQuestionList from "./test-question-list";
+import TestQuestionsList from "./test-questions-list";
 import TestPreview from "./test-preview";
 import { toast } from "@/components/ui/toast";
 
@@ -66,7 +66,7 @@ export default function TestWizard({ initialCategory }: TestWizardProps) {
 
           <div className="p-6 sm:p-8">
             {creationStep === 1 && <TestMetadata />}
-            {creationStep === 2 && <TestQuestionList />}
+            {creationStep === 2 && <TestQuestionsList />}
             {creationStep === 3 && <TestPreview />}
           </div>
 

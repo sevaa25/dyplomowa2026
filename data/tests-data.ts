@@ -9,7 +9,7 @@ export const TEST_CREATION_STEPS = [
 
 export type DefaultQuestionType = "LIKERT_5" | "LIKERT_7" | "FREQ_5" | "SELF_RATING_7" | "MULTIPLE_CHOICE" | "FORCED_CHOICE" | "SJT";
 
-export const DefaultQuestionLabeld: Record<DefaultQuestionType,string> = {
+export const DefaultQuestionLabels: Record<DefaultQuestionType,string> = {
   LIKERT_5: "Pięciopunktowa skala Likerta (1 do 5)",
   LIKERT_7: "Siedmiupunktowa skala Likerta (1 do 7)",
   FREQ_5: "Skala częstotliwości (Nigdy do Zawsze)",
