@@ -1,43 +1,43 @@
-import { FREQ_SCALE, LIKERT_SCALES, LikertPoints } from "@/data/tests-data";
+import { DefaultQuestionType, FREQ_SCALE, LIKERT_SCALES, LikertPoints } from "@/data/tests-data";
 import { AnswerProfileDto, QuestionDto } from "./validations/test";
 
-export interface ProfileConfig {
+interface ProfileConfig {
   profileName: string;
   isReversed?: boolean;
 }
 
-export interface QuestionData {
+interface QuestionData {
   question: string;
   profileName: string | ProfileConfig[];
 }
 
-export interface LikertConfig {
+interface LikertConfig {
   points?: LikertPoints;
   isReversed?: boolean;
 }
 
-export interface MultipleChoiceConfig {
+interface MultipleChoiceConfig {
   correctAnswerIndex: number;
   correctAnswerWeight?: number;
 }
 
-export interface FrequencyConfig {
+interface FrequencyConfig {
   isReversed?: boolean;
 }
 
-export interface ForcedChoiceOption {
+ interface ForcedChoiceOption {
   text: string;
   profiles: AnswerProfileDto[];
 }
 
-export interface SelfRatedConfig {
+interface SelfRatedConfig {
   isReversed?: boolean;
   points?: number;
   leftLabel?: string;
   rightLabel?: string;
 }
 
-export interface SJTChoiceOption {
+interface SJTChoiceOption {
   text: string;
   profiles: AnswerProfileDto[];
 }
@@ -125,19 +125,13 @@ export function generateMultipleChoiceQuestion(questionData: QuestionData, answe
 export function generateLikertQuestion(questionData: QuestionData, options: LikertConfig = {}): QuestionDto {
   const { points = 5, isReversed = false } = options;
 
-  return generateLinearQuestion(questionData, LIKERT_SCALES[points], {
-    isReversed,
-    startValue: 1,
-  });
+  return generateLinearQuestion(questionData, LIKERT_SCALES[points], { isReversed, startValue: 1});
 }
 
 export function generateFrequencyDiagnosticsQuestion(questionData: QuestionData, options: FrequencyConfig = {}): QuestionDto {
   const { isReversed = false } = options;
 
-  return generateLinearQuestion(questionData, FREQ_SCALE, {
-    isReversed,
-    startValue: 0,
-  });
+  return generateLinearQuestion(questionData, FREQ_SCALE, { isReversed, startValue: 0} );
 }
 
 export function generateSelfRatingQuestion(questionData: QuestionData, options: SelfRatedConfig = {}): QuestionDto {
@@ -156,10 +150,7 @@ export function generateSelfRatingQuestion(questionData: QuestionData, options: 
     return step.toString();
   });
 
-  return generateLinearQuestion(questionData, labels, {
-    isReversed,
-    startValue: 1,
-  });
+  return generateLinearQuestion(questionData, labels, { isReversed, startValue: 1});
 }
 
 export function generateOptimalChoiceSJTQuestion(question: string, answerOptions: SJTChoiceOption[]): QuestionDto {
@@ -184,4 +175,35 @@ export function generateOptimalChoiceSJTQuestion(question: string, answerOptions
       };
     }),
   };
+}
+
+export function createQuestionFromTemplate(questionTemplate: DefaultQuestionType, defaultProfileName: string) : QuestionDto {
+  switch(questionTemplate){
+    case "LIKERT_5":
+      return generateLikertQuestion({question: "", profileName: defaultProfileName})
+    case "LIKERT_7":
+      return generateLikertQuestion({question: "", profileName: defaultProfileName})
+    case "FREQ_5":
+      return generateFrequencyDiagnosticsQuestion({question: "", profileName: defaultProfileName})
+    case "SELF_RATING_7":
+      return generateSelfRatingQuestion({question: "", profileName: defaultProfileName}, {leftLabel: "Niski", rightLabel: "Wysoki"})
+    case "MULTIPLE_CHOICE":
+      return generateMultipleChoiceQuestion({question: "", profileName: defaultProfileName}, ["a","b","c","d"], {correctAnswerIndex: 0})
+    case "FORCED_CHOICE":
+      return generateForcedChoiceQuestion("", [
+        {text: "Option 1", profiles: [{profile: defaultProfileName, weight: 1}]},
+        {text: "Option 2", profiles: [{profile: defaultProfileName, weight: 0}]}
+      ]);
+    case "SJT":
+      return generateOptimalChoiceSJTQuestion("Opis sytuacji", [
+        {text: "Najbardziej optymalne rozwiązanie", profiles: [{profile: defaultProfileName, weight: 2}]},
+        {text: "Skuteczne rozwiązanie", profiles: [{profile: defaultProfileName, weight: 1}]},
+        {text: "Nieefektywne rozwiązanie", profiles: [{profile: defaultProfileName, weight: 0}]}
+      ]);
+    default: 
+      return {text: "Tak/nie", answers: [
+        {text: "Tak", profiles: [{profile: defaultProfileName, weight: 1}]},
+        {text: "Nie", profiles: [{profile: defaultProfileName, weight: 0}]}
+      ]};
+  }
 }

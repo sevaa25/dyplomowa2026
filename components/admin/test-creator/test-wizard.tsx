@@ -9,7 +9,7 @@ import TestProgressBar from "./shared/test-progressbar";
 import TestFooter from "./shared/test-footer";
 import { TestCreationStep } from "@/data/tests-data";
 import TestMetadata from "./test-metadata";
-import TestQuestionList from "./test-questionlist";
+import TestQuestionList from "./test-question-list";
 import TestPreview from "./test-preview";
 import { toast } from "@/components/ui/toast";
 
