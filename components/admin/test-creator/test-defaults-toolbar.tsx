@@ -10,16 +10,16 @@ import { ProfileDto } from "@/lib/validations/test";
 
 interface TestDefaultsProps {
   defaultQuestionType: DefaultQuestionType;
-  onDefaultQuestionTypeChange: (type: DefaultQuestionType) => void;
+  setDefaultQuestionType: (type: DefaultQuestionType) => void;
   defaultTargetedProfile: string;
-  onDefaultTargetedProfileChange: (profile: string) => void;
+  setDefaultTargetedProfile: (profile: string) => void;
   profiles: ProfileDto[];
   questionsCount: number;
   onAddQuestion: () => void;
   onCollapse: () => void;
 }
 
-export default function TestDefaults({defaultQuestionType, onDefaultQuestionTypeChange, defaultTargetedProfile, onDefaultTargetedProfileChange,
+export default function TestDefaults({defaultQuestionType, setDefaultQuestionType, defaultTargetedProfile, setDefaultTargetedProfile,
     profiles, questionsCount, onAddQuestion, onCollapse}: TestDefaultsProps) {
   const currentType = defaultQuestionType;
 
@@ -43,7 +43,7 @@ export default function TestDefaults({defaultQuestionType, onDefaultQuestionType
                 Domyślny typ pytania
               </Label>
               <Select value={currentType}
-                onValueChange={(val) => onDefaultQuestionTypeChange(val as DefaultQuestionType)}>
+                onValueChange={(val) => setDefaultQuestionType(val as DefaultQuestionType)}>
                 <SelectTrigger id="default-question-type"
                   className="flex h-11 w-full items-center justify-between rounded-lg border-2 border-border/60 bg-muted/20 px-3.5 py-2 text-sm text-foreground transition-all duration-150 hover:border-border hover:bg-muted/40 hover:text-foreground data-[state=open]:border-primary data-[state=open]:bg-primary/10 data-[state=open]:text-primary data-[state=open]:ring-2 data-[state=open]:ring-primary/20 data-[state=open]:shadow-sm focus:outline-none">
                   <SelectValue>
@@ -68,7 +68,7 @@ export default function TestDefaults({defaultQuestionType, onDefaultQuestionType
                 <Users className="h-3.5 w-3.5 text-primary" />
                 Domyślny profil docelowy
               </Label>
-              <Select value={defaultTargetedProfile} onValueChange={(val) => onDefaultTargetedProfileChange(val ?? "")}>
+              <Select value={defaultTargetedProfile} onValueChange={(val) => setDefaultTargetedProfile(val ?? "")}>
                 <SelectTrigger id="default-question-profile"
                   className="flex h-11 w-full items-center justify-between rounded-lg border-2 border-border/60 bg-muted/20 px-3.5 py-2 text-sm text-foreground transition-all duration-150 hover:border-border hover:bg-muted/40 hover:text-foreground data-[state=open]:border-primary data-[state=open]:bg-primary/10 data-[state=open]:text-primary data-[state=open]:ring-2 data-[state=open]:ring-primary/20 data-[state=open]:shadow-sm focus:outline-none disabled:cursor-not-allowed disabled:opacity-50">
                   <SelectValue />
