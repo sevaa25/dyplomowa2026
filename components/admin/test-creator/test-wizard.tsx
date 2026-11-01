@@ -1,6 +1,6 @@
 "use client";
 
-import { generateMultipleChoiceQuestion } from "@/lib/test-utilities";
+import { generateMultipleChoiceQuestion } from "@/lib/test-questions-utilities";
 import { CategoryDto, TestDto, TestSchema } from "@/lib/validations/test";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";

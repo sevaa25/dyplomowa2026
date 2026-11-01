@@ -22,8 +22,8 @@ export function TestQuestionsArray({ questionsList, expandedIndex, setExpandedIn
   const { getValues } = useFormContext<TestDto>();
   const availableProfiles = useWatch({name: "profiles", defaultValue: []}) ?? [];
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
-        useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates}));
-
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates}));
+  
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
     if (!over || active.id === over.id) return;
@@ -36,7 +36,7 @@ export function TestQuestionsArray({ questionsList, expandedIndex, setExpandedIn
         if (expandedIndex === oldIndex) setExpandedIndex(newIndex);
         else if (expandedIndex !== null) setExpandedIndex(null);
     }
-  };
+};
 
   const handleDuplicateQuestion = (index: number) => {
     const sourceQuestion = getValues(`questions.${index}`);
@@ -46,6 +46,24 @@ export function TestQuestionsArray({ questionsList, expandedIndex, setExpandedIn
     setExpandedIndex(index + 1);
   };
   
+  const handleRemoveQuestion = (index: number) => {
+    removeQuestion(index);
+    if (expandedIndex === index) setExpandedIndex(null);
+  }
+
+  const handleMoveQuestionUp = (index: number) => {
+    if (index > 0) {
+      move(index, index - 1);
+      setExpandedIndex(index - 1);
+    }
+  }
+
+  const handleMoveQuestionDown = (index: number) => {
+    if (index < questionsList.length - 1) {
+      move(index, index + 1);
+      setExpandedIndex(index + 1);
+    }
+  }
 
   if (questionsList.length === 0) {
     return (
@@ -69,27 +87,11 @@ export function TestQuestionsArray({ questionsList, expandedIndex, setExpandedIn
           {questionsList.map((field, index) => (
             <TestSortableQuestion key={field.id} id={field.id} index={index} totalQuestions={questionsList.length}
               isExpanded={expandedIndex === index} profiles={availableProfiles}
-              onToggleExpand={() =>
-                setExpandedIndex((prev) => (prev === index ? null : index))
-              }
+              onToggleExpand={() => setExpandedIndex((prev) => (prev === index ? null : index))}
               onDuplicate={() => handleDuplicateQuestion(index)}
-              onRemove={() => {
-                removeQuestion(index);
-                if (expandedIndex === index) setExpandedIndex(null);
-              }}    
-              onMoveUp={() => {
-                if (index > 0) {
-                  move(index, index - 1);
-                  setExpandedIndex(index - 1);
-                }
-              }}
-              onMoveDown={() => {
-                if (index < questionsList.length - 1) {
-                  move(index, index + 1);
-                  setExpandedIndex(index + 1);
-                }
-              }}
-            />
+              onRemove={() => handleRemoveQuestion(index)}    
+              onMoveUp={() => handleMoveQuestionUp(index)}
+              onMoveDown={() => handleMoveQuestionDown(index)}/>
           ))}
         </div>
       </SortableContext>

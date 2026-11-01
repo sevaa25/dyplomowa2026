@@ -2,7 +2,7 @@
 
 import { ProfileDto, TestDto } from "@/lib/validations/test"
 import { useFieldArray, useFormContext, useWatch } from "react-hook-form"
-import {useSortable} from "@dnd-kit/sortable";
+import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
@@ -28,11 +28,12 @@ interface TestSortableQuestion{
 
 export default function TestSortableQuestion({id, index, totalQuestions, isExpanded, profiles,
     onToggleExpand, onDuplicate, onRemove, onMoveUp, onMoveDown}: TestSortableQuestion){
-    const {register, formState: {errors}, getValues, setValue} = useFormContext<TestDto>();
+    const {register, getValues, setValue} = useFormContext<TestDto>();
     const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({id});
     const questionText = useWatch({name: `questions.${index}.text`});
     const {fields: answersList, append: addAnswer, remove: removeAnswer} = useFieldArray({name: `question.${index}.answers`});
     const style = { transform: CSS.Transform.toString(transform), transition};
+    
     const handleReverseWeights = () => {
         const currentAnswers = getValues(`questions.${index}.answers`) || [];
     
@@ -45,9 +46,7 @@ export default function TestSortableQuestion({id, index, totalQuestions, isExpan
         toast.add({type: "success", description: "Odwrócona punktację skali"})
     };
 
-    const addEmptyAnswer = () => {
-        addAnswer({text: "", profiles: [{profile: profiles?.[0]?.name ?? "",weight: 0}]});
-    }
+    const addEmptyAnswer = () => { addAnswer({text: "", profiles: [{profile: profiles?.[0]?.name ?? "",weight: 0}]});}
 
     return (
         <div ref={setNodeRef} style={style}
@@ -62,8 +61,6 @@ export default function TestSortableQuestion({id, index, totalQuestions, isExpan
                                 <GripVertical className="h-4 w-4" />
                             </Button>
 
-                            <Badge className="shrink-0">#{index + 1}</Badge>
-
                             <Button type="button" onClick={onToggleExpand} className="flex min-w-0 flex-1 items-center gap-2 text-left">
                                 <span className="truncate text-sm font-medium">
                                     {questionText || "Nowe pytanie (kliknij, aby uzupełnić treść)..."}
@@ -72,7 +69,6 @@ export default function TestSortableQuestion({id, index, totalQuestions, isExpan
                         </div>
 
                         <div className="flex shrink-0 items-center gap-1">
-                            <Badge className="hidden text-xs sm:inline-flex">{answersList?.length ?? 0} odp.</Badge>
 
                             <div className="hidden items-center sm:flex">
                                 <Button type="button" variant="ghost" size="icon" className="h-8 w-8"
@@ -140,7 +136,7 @@ export default function TestSortableQuestion({id, index, totalQuestions, isExpan
                             <div className="space-y-2.5">
                                 {answersList.map((ansField, answerIdx) => (
                                     <TestCreatorAnswerRow key={ansField.id} questionIndex={index} answerIndex={answerIdx}
-                                        isRemoveable={answersList.length > 2} handleAnswerRemoval={() => removeAnswer(answerIdx)}
+                                        handleAnswerRemoval={() => removeAnswer(answerIdx)}
                                         availableProfiles={profiles}/>
                                 ))}
                             </div>

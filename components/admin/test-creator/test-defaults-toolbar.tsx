@@ -39,7 +39,7 @@ export default function TestDefaults({defaultQuestionType, setDefaultQuestionTyp
             <div className="space-y-1.5">
               <Label htmlFor="default-question-type"
                 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                <Wand2 className="h-3.5 w-3.5 text-primary" />
+                <Wand2 className="h-3.5 w-3.5 text-primary"/>
                 Domyślny typ pytania
               </Label>
               <Select value={currentType}
@@ -74,10 +74,10 @@ export default function TestDefaults({defaultQuestionType, setDefaultQuestionTyp
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="rounded-lg border-2 border-border/60 bg-popover shadow-md">
-                  {profiles.map((p, idx) => {
-                    const profileName = p.name?.trim();
+                  {profiles.map((prof, pIndex) => {
+                    const profileName = prof.name?.trim();
                     return (
-                      <SelectItem key={idx} value={p.name}
+                      <SelectItem key={pIndex} value={prof.name}
                         className="cursor-pointer rounded-md text-sm font-medium transition-colors hover:bg-muted/40 focus:bg-primary/10 focus:text-primary data-[state=checked]:bg-primary/10 data-[state=checked]:font-semibold data-[state=checked]:text-primary">
                         {profileName}
                       </SelectItem>

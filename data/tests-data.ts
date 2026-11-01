@@ -1,5 +1,5 @@
 import { CategoryDto, TestDto } from "@/lib/validations/test";
-import { generateMultipleChoiceQuestion } from "@/lib/test-utilities";
+import { generateMultipleChoiceQuestion } from "@/lib/test-questions-utilities";
 
 export const TEST_CREATION_STEPS = [
   { id: 1, title: "Metadane Testu" },
