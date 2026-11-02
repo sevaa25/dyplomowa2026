@@ -1,5 +1,4 @@
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
 import { TestCreationStep } from "@/data/tests-data"
 import { TEST_CREATION_STEPS } from "@/data/tests-data";
 

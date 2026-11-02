@@ -182,7 +182,7 @@ export function createQuestionFromTemplate(questionTemplate: DefaultQuestionType
     case "LIKERT_5":
       return generateLikertQuestion({question: "", profileName: defaultProfileName})
     case "LIKERT_7":
-      return generateLikertQuestion({question: "", profileName: defaultProfileName})
+      return generateLikertQuestion({question: "", profileName: defaultProfileName}, {points: 7})
     case "FREQ_5":
       return generateFrequencyDiagnosticsQuestion({question: "", profileName: defaultProfileName})
     case "SELF_RATING_7":
