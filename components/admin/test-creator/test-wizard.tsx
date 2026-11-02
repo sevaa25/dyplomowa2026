@@ -9,7 +9,7 @@ import TestFooter from "./shared/test-footer";
 import { TestCreationStep } from "@/data/tests-data";
 import TestMetadata from "./test-metadata";
 import TestQuestionsList from "./test-questions-list";
-import TestPreview from "./test-preview";
+import TestReview from "./test-review";
 import { toast } from "@/components/ui/toast";
 
 interface TestWizardProps {
@@ -80,7 +80,7 @@ export default function TestWizard({ initialCategory }: TestWizardProps) {
           <div className="p-6 sm:p-8">
             {creationStep === 1 && <TestMetadata />}
             {creationStep === 2 && <TestQuestionsList expandedIndex={expandedIndex} setExpandedIndex={setExpandedIndex} />}
-            {creationStep === 3 && <TestPreview />}
+            {creationStep === 3 && <TestReview />}
           </div>
 
           <TestFooter
