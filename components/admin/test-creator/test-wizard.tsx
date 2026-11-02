@@ -1,6 +1,5 @@
 "use client";
 
-import { generateMultipleChoiceQuestion } from "@/lib/test-questions-utilities";
 import { CategoryDto, TestDto, TestSchema } from "@/lib/validations/test";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
@@ -25,13 +24,7 @@ export default function TestWizard({ initialCategory }: TestWizardProps) {
       description: "",
       categories: [initialCategory],
       profiles: [{ name: "", description: "" }],
-      questions: [
-        generateMultipleChoiceQuestion(
-          { question: "", profileName: "" },
-          ["", "", "", ""],
-          { correctAnswerIndex: 0 }
-        ),
-      ],
+      questions: [],
     },
   });
 

@@ -165,7 +165,7 @@ export function generateOptimalChoiceSJTQuestion(question: string, answerOptions
     answers: answerOptions.map((option) => {
       if (!option.profiles || option.profiles.length === 0) {
         throw new Error(
-          `[generateOptimalChoiceSJTQuestion] Option "${option.text}" must define at least one profile.`
+          `[generateOptimalChoiceSJTQuestion] Option "${option.text}" must use at least one profile.`
         );
       }
 
@@ -200,10 +200,5 @@ export function createQuestionFromTemplate(questionTemplate: DefaultQuestionType
         {text: "Skuteczne rozwiązanie", profiles: [{profile: defaultProfileName, weight: 1}]},
         {text: "Nieefektywne rozwiązanie", profiles: [{profile: defaultProfileName, weight: 0}]}
       ]);
-    default: 
-      return {text: "Tak/nie", answers: [
-        {text: "Tak", profiles: [{profile: defaultProfileName, weight: 1}]},
-        {text: "Nie", profiles: [{profile: defaultProfileName, weight: 0}]}
-      ]};
   }
 }

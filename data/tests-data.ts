@@ -12,11 +12,11 @@ export type DefaultQuestionType = "LIKERT_5" | "LIKERT_7" | "FREQ_5" | "SELF_RAT
 export const DefaultQuestionLabels: Record<DefaultQuestionType,string> = {
   LIKERT_5: "Pięciopunktowa skala Likerta (1 do 5)",
   LIKERT_7: "Siedmiupunktowa skala Likerta (1 do 7)",
-  FREQ_5: "Skala częstotliwości (Nigdy do Zawsze)",
-  SELF_RATING_7: "Skala samooceny (1 do 7)",
-  MULTIPLE_CHOICE: "Pytanie wielokrotnego wyboru (kilka opcji, jedna poprawna odpowiedź)",
-  FORCED_CHOICE: "Wymuszony wybór z dwóch poprawnych opcji",
-  SJT: "Wybór odpowiedniej reakcji z kilku zróżnicowanych opcji",
+  FREQ_5: "Skala częstotliwości zdarzenia",
+  SELF_RATING_7: "Samodiagnoza",
+  MULTIPLE_CHOICE: "Pytanie wielokrotnego wyboru",
+  FORCED_CHOICE: "Wymuszony wybór",
+  SJT: "Wybór najlepszej opcji (SJT)",
 }
 
 export type TestCreationStep = 1 | 2 | 3;

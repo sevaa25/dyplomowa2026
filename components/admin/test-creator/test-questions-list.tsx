@@ -1,3 +1,5 @@
+"use client";
+
 import { useFieldArray, useWatch } from "react-hook-form";
 import TestDefaults from "./test-defaults-toolbar";
 import { TestQuestionsArray } from "./test-questions-array";
@@ -6,24 +8,51 @@ import { useState } from "react";
 import { DefaultQuestionType } from "@/data/tests-data";
 import { createQuestionFromTemplate } from "@/lib/test-questions-utilities";
 
-export default function TestQuestionsList(){
-    const testProfiles = useWatch({name: "profiles", defaultValue: []}) ?? [];
-    const [defaultQuestionType, setDefaultQuestionType] = useState<DefaultQuestionType>("LIKERT_5");
-    const [defaultTargetedProfile, setDefaultTargetedProfile] = useState<string>(testProfiles[0].name ?? "" );
-    const {fields: questionsList, append: addQuestion, remove, move, insert} = useFieldArray<TestDto, "questions">({name: "questions"});
-    const [expandedIndex, setExpandedIndex] = useState<number | null>(0);
-    const handleAddQuestion = () => {
-        const newQuestion = createQuestionFromTemplate(defaultQuestionType,defaultTargetedProfile);
-        addQuestion(newQuestion);
-    }
+export default function TestQuestionsList() {
+  const testProfiles = useWatch({ name: "profiles" }) ?? [];
+  const [defaultQuestionType, setDefaultQuestionType] =
+    useState<DefaultQuestionType>("LIKERT_5");
+  const [defaultTargetedProfile, setDefaultTargetedProfile] = useState<string>(
+    testProfiles[0].name ?? ""
+  );
+  const {
+    fields: questionsList,
+    append: addQuestion,
+    remove,
+    move,
+    insert,
+  } = useFieldArray<TestDto, "questions">({ name: "questions" });
+  const [expandedIndex, setExpandedIndex] = useState<number | null>(0);
 
-    return(
-        <>
-            <TestDefaults defaultQuestionType={defaultQuestionType} setDefaultQuestionType={setDefaultQuestionType}
-                defaultTargetedProfile={defaultTargetedProfile} setDefaultTargetedProfile={setDefaultTargetedProfile} profiles={testProfiles}
-                questionsCount={questionsList.length} onAddQuestion={handleAddQuestion} onCollapse={() => setExpandedIndex(null)}/>
-            <TestQuestionsArray questionsList={questionsList} expandedIndex={expandedIndex} setExpandedIndex={setExpandedIndex}
-                move={move} removeQuestion={remove} insertQuestion={insert} onAddQuestion={handleAddQuestion}/>
-        </>
-    )
+  const handleAddQuestion = () => {
+    const newQuestion = createQuestionFromTemplate(
+      defaultQuestionType,
+      defaultTargetedProfile
+    );
+    addQuestion(newQuestion);
+    setExpandedIndex(questionsList.length);
+  };
+
+  return (
+    <div className="space-y-10">
+      <TestDefaults
+        defaultQuestionType={defaultQuestionType}
+        setDefaultQuestionType={setDefaultQuestionType}
+        defaultTargetedProfile={defaultTargetedProfile}
+        setDefaultTargetedProfile={setDefaultTargetedProfile}
+        profiles={testProfiles}
+        questionsCount={questionsList.length}
+        onAddQuestion={handleAddQuestion}
+      />
+      <TestQuestionsArray
+        questionsList={questionsList}
+        expandedIndex={expandedIndex}
+        setExpandedIndex={setExpandedIndex}
+        move={move}
+        removeQuestion={remove}
+        insertQuestion={insert}
+        onAddQuestion={handleAddQuestion}
+      />
+    </div>
+  );
 }
