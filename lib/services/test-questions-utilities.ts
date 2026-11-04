@@ -1,5 +1,5 @@
 import { DefaultQuestionType, FREQ_SCALE, LIKERT_SCALES, LikertPoints } from "@/data/tests-data";
-import { AnswerProfileDto, QuestionDto } from "./validations/test";
+import { AnswerProfileDto, QuestionDto } from "@/lib/validations/test";
 
 interface ProfileConfig {
   profileName: string;
