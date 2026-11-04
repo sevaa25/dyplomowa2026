@@ -5,7 +5,7 @@ import { BarChart3 } from "lucide-react";
 import { ProfileDto, QuestionDto } from "@/lib/validations/test";
 import { cn } from "@/lib/utils";
 
-interface TestProfilesSummaryProps {
+export interface TestProfilesSummaryProps {
   profiles: ProfileDto[];
   questions: QuestionDto[];
 }
@@ -40,23 +40,13 @@ export default function TestProfilesSummary({profiles, questions}: TestProfilesS
       const pointSpan = Math.max(0, maxPossiblePoints - minPossiblePoints);
       const coveragePercent = questions.length > 0 ? Math.round((linkedQuestionsCount / questions.length) * 100) : 0;
 
-      return {
-        name: prof.name,
-        description: prof.description,
-        linkedQuestionsCount,
-        coveragePercent,
-        minPossiblePoints,
-        maxPossiblePoints,
-        pointSpan,
-      };
+      return { name: prof.name, description: prof.description, linkedQuestionsCount, coveragePercent,
+        minPossiblePoints, maxPossiblePoints, pointSpan};
     });
 
     const highestSpan = Math.max(...computed.map((s) => s.pointSpan), 1);
 
-    return {
-      stats: computed,
-      maxSpanAcrossProfiles: highestSpan,
-    };
+    return { stats: computed, maxSpanAcrossProfiles: highestSpan};
   }, [profiles, questions]);
 
   return (
@@ -64,9 +54,9 @@ export default function TestProfilesSummary({profiles, questions}: TestProfilesS
       <div>
         <div className="flex items-center gap-2">
           <BarChart3 className="h-5 w-5 text-primary" />
-          <h3 className="text-base font-semibold text-foreground">Możliwości profilowania testu</h3>
+          <h3 className="text-base font-semibold text-foreground">Rozkład badanych profili</h3>
         </div>
-        <p className="mt-0.5 text-xs text-muted-foreground">Zestawienie badanych profili, udziału pytań oraz możliwej rozpiętości punktowej.</p>
+        <p className="mt-0.5 text-xs text-muted-foreground">Zestaw badanych profili oraz możliwej rozpiętości punktowej.</p>
       </div>
 
       <div className="rounded-lg border-2 border-border/60 bg-muted/20 p-5 space-y-5">
@@ -79,9 +69,7 @@ export default function TestProfilesSummary({profiles, questions}: TestProfilesS
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <div>
                   <span className="text-sm font-semibold text-foreground">{stat.name}</span>
-                  {stat.description && (
-                    <p className="text-xs text-muted-foreground">{stat.description}</p>
-                  )}
+                  {stat.description && ( <p className="text-xs text-muted-foreground">{stat.description}</p>)}
                 </div>
 
                 <div className="flex items-center gap-3 text-xs">

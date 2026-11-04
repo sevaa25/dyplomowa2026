@@ -13,7 +13,7 @@ interface TestQuestionCardProps {
   description?: string | null;
   answers: AnswerDto[];
   selectedAnswerIndex?: number | null;
-  onSelectAnswer: (answerIndex: number) => void;
+  onSelectAnswer?: (answerIndex: number) => void;
   showAdminWeights?: boolean;
 }
 
@@ -58,7 +58,7 @@ export default function TestQuestionCard({ questionNumber, totalQuestions, text,
       </div>
 
       <TestQuestionLayout variant={variant} answers={answers} selectedAnswerIndex={selectedAnswerIndex} 
-      onSelectAnswer={onSelectAnswer} renderWeights={renderAdminWeights} />
+      onSelectAnswer={onSelectAnswer!} renderWeights={renderAdminWeights} />
 
     </div>
   );

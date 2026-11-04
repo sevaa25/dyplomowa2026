@@ -5,7 +5,7 @@ import { Check } from "lucide-react";
 import { scaleGridStyles, numericScaleGridStyles, forcedChoiceGridStyles, verticalChoiceGridStyles, answerOptionStyles,
   scaleBadgeStyles, numericBadgeStyles, letterBadgeStyles, checkIndicatorStyles, scaleContentStyles, scaleTextStyles,
   cardHeaderStyles, cardLeftSectionStyles, cardTextStyles, verticalRowStyles, verticalLeftSectionStyles, 
-  verticalTextStyles, checkIconStyles} from "@/styles/question-card-styles"
+  verticalTextStyles, checkIconStyles} from "@/styles/question-card"
 
 interface AnswerLayoutProps {
   answers: AnswerDto[];

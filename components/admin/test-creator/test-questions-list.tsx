@@ -6,7 +6,7 @@ import { TestQuestionsArray } from "./test-questions-array";
 import { TestDto } from "@/lib/validations/test";
 import { useState } from "react";
 import { DefaultQuestionType } from "@/data/tests-data";
-import { createQuestionFromTemplate } from "@/lib/test-questions-utilities";
+import { createQuestionFromTemplate } from "@/lib/services/test-questions-utilities";
 
 interface TestQuestionsListProps  {
     expandedIndex: number | null;

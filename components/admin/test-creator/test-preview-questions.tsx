@@ -4,8 +4,8 @@ import { useState } from "react";
 import { ChevronLeft, ChevronRight, Eye, EyeOff, HelpCircle } from "lucide-react";
 import { QuestionDto } from "@/lib/validations/test";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import TestQuestionCard from "./shared/test-question-card";
+import { questionIterationStyles } from "@/styles/question-iteration";
 
 interface TestPreviewQuestionsProps {
   questions: QuestionDto[];
@@ -23,9 +23,7 @@ export default function TestPreviewQuestions({questions}: TestPreviewQuestionsPr
         <div>
           <div className="flex items-center gap-2">
             <HelpCircle className="h-5 w-5 text-primary" />
-            <h3 className="text-base font-semibold text-foreground">
-              Podgląd pytań ({questions.length})
-            </h3>
+            <h3 className="text-base font-semibold text-foreground">Podgląd pytań ({questions.length})</h3>
           </div>
           <p className="mt-0.5 text-xs text-muted-foreground">Wizualna reprezentacja utworzonych pytań.</p>
         </div>
@@ -51,12 +49,7 @@ export default function TestPreviewQuestions({questions}: TestPreviewQuestionsPr
 
           return (
             <button key={idx} type="button" onClick={() => setCurrentIndex(idx)}
-              className={cn(
-                "flex h-8 min-w-8 items-center justify-center rounded-md border px-2 text-xs font-semibold transition-all",
-                isCurrent
-                  ? "border-primary bg-primary text-primary-foreground shadow-sm"
-                  : "border-border/60 bg-background text-muted-foreground hover:border-border hover:text-foreground"
-              )} title={`Pytanie ${idx + 1}`}>
+              className={questionIterationStyles({isCurrent})} title={`Pytanie ${idx + 1}`}>
               {idx + 1}
             </button>
           );
