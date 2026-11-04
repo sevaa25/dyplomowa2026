@@ -21,6 +21,15 @@ export const DefaultQuestionLabels: Record<DefaultQuestionType,string> = {
 
 export type TestCreationStep = 1 | 2 | 3;
 
+export type ResolvedQuestionVariant = { type: "SCALE" } | {type: "NUMERIC_SCALE"; steps: string[]} | { type: "FORCED_CHOICE" } | { type: "VERTICAL_CHOICE" };
+
+export const RESOLVED_BADGE_LABELS: Record<ResolvedQuestionVariant["type"], string> = {
+  SCALE: "Skala odpowiedzi",
+  NUMERIC_SCALE: "Skala samooceny",
+  FORCED_CHOICE: "Wybór wymuszony",
+  VERTICAL_CHOICE: "Wybór opcji",
+};
+
 export const LIKERT_SCALES = {
   5: [
     "Zdecydowanie się nie zgadzam",

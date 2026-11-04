@@ -33,8 +33,6 @@ interface FrequencyConfig {
 interface SelfRatedConfig {
   isReversed?: boolean;
   points?: number;
-  leftLabel?: string;
-  rightLabel?: string;
 }
 
 interface SJTChoiceOption {
@@ -135,7 +133,7 @@ export function generateFrequencyDiagnosticsQuestion(questionData: QuestionData,
 }
 
 export function generateSelfRatingQuestion(questionData: QuestionData, options: SelfRatedConfig = {}): QuestionDto {
-  const { isReversed = false, points = 7, leftLabel, rightLabel } = options;
+  const { isReversed = false, points = 7 } = options;
 
   if (points < 3) {
     throw new Error(
@@ -143,12 +141,7 @@ export function generateSelfRatingQuestion(questionData: QuestionData, options: 
     );
   }
 
-  const labels = Array.from({ length: points }, (_, index) => {
-    const step = index + 1;
-    if (step === 1 && leftLabel) return `(${step} ${leftLabel})`;
-    if (step === points && rightLabel) return `(${step} ${rightLabel})`;
-    return step.toString();
-  });
+  const labels = Array.from({ length: points }, (_, index) => (index + 1).toString());
 
   return generateLinearQuestion(questionData, labels, { isReversed, startValue: 1});
 }
@@ -186,7 +179,7 @@ export function createQuestionFromTemplate(questionTemplate: DefaultQuestionType
     case "FREQ_5":
       return generateFrequencyDiagnosticsQuestion({question: "", profileName: defaultProfileName})
     case "SELF_RATING_7":
-      return generateSelfRatingQuestion({question: "", profileName: defaultProfileName}, {leftLabel: "Niski", rightLabel: "Wysoki"})
+      return generateSelfRatingQuestion({question: "", profileName: defaultProfileName})
     case "MULTIPLE_CHOICE":
       return generateMultipleChoiceQuestion({question: "", profileName: defaultProfileName}, ["a","b","c","d"], {correctAnswerIndex: 0})
     case "FORCED_CHOICE":

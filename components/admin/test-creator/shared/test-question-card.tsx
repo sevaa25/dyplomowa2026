@@ -3,7 +3,8 @@
 import { AnswerDto } from "@/lib/validations/test";
 import { cn } from "@/lib/utils";
 import { Check } from "lucide-react";
-import { resolveQuestionVariant, VARIANT_BADGE_LABELS } from "@/lib/services/question-layout-generator";
+import { resolveQuestionVariant } from "@/lib/services/question-layout-generator";
+import { RESOLVED_BADGE_LABELS } from "@/data/tests-data";
 
 
 interface TestQuestionCardProps {
@@ -50,7 +51,7 @@ export default function TestQuestionCard({ questionNumber, totalQuestions, text,
             <span className="text-xs font-medium text-muted-foreground">
               Rozpoznany układ:{" "}
               <strong className="text-foreground">
-                {VARIANT_BADGE_LABELS[variant.type]}
+                {RESOLVED_BADGE_LABELS[variant.type]}
               </strong>
             </span>
           )}
@@ -96,15 +97,8 @@ export default function TestQuestionCard({ questionNumber, totalQuestions, text,
         </div>
       )}
 
-      {variant.type === "SELF_RATING" && (
+      {variant.type === "NUMERIC_SCALE" && (
         <div className="space-y-3">
-          {(variant.leftLabel || variant.rightLabel) && (
-            <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              <span>{variant.leftLabel ?? ""}</span>
-              <span>{variant.rightLabel ?? ""}</span>
-            </div>
-          )}
-
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-7">
             {answers.map((ans, idx) => {
               const isSelected = selectedAnswerIndex === idx;
