@@ -20,9 +20,8 @@ export default function TestQuestionsList({expandedIndex, setExpandedIndex}:Test
   const { fields: questionsList, append: addQuestion, remove, move, insert} = useFieldArray<TestDto, "questions">({ name: "questions" });
   const handleAddQuestion = () => {
     const newQuestion = createQuestionFromTemplate(defaultQuestionType,defaultTargetedProfile);
-
     addQuestion(newQuestion);
-    setExpandedIndex(questionsList.length);
+
   };
 
   return (

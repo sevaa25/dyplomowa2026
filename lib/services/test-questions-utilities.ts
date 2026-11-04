@@ -173,19 +173,19 @@ export function generateOptimalChoiceSJTQuestion(question: string, answerOptions
 export function createQuestionFromTemplate(questionTemplate: DefaultQuestionType, defaultProfileName: string) : QuestionDto {
   switch(questionTemplate){
     case "LIKERT_5":
-      return generateLikertQuestion({question: "", profileName: defaultProfileName})
+      return generateLikertQuestion({question: "Jakieś twierdzenie", profileName: defaultProfileName})
     case "LIKERT_7":
-      return generateLikertQuestion({question: "", profileName: defaultProfileName}, {points: 7})
+      return generateLikertQuestion({question: "Jakieś twierdzenie", profileName: defaultProfileName}, {points: 7})
     case "FREQ_5":
-      return generateFrequencyDiagnosticsQuestion({question: "", profileName: defaultProfileName})
+      return generateFrequencyDiagnosticsQuestion({question: "Jak często coś jest zrobione?", profileName: defaultProfileName})
     case "SELF_RATING_7":
-      return generateSelfRatingQuestion({question: "", profileName: defaultProfileName})
+      return generateSelfRatingQuestion({question: "Ocena czegoś", profileName: defaultProfileName})
     case "MULTIPLE_CHOICE":
-      return generateMultipleChoiceQuestion({question: "", profileName: defaultProfileName}, ["a","b","c","d"], {correctAnswerIndex: 0})
+      return generateMultipleChoiceQuestion({question: "2 + 2 =", profileName: defaultProfileName}, ["4","5","1","2"], {correctAnswerIndex: 0})
     case "FORCED_CHOICE":
-      return generateForcedChoiceQuestion("", [
-        {text: "Option 1", profiles: [{profile: defaultProfileName, weight: 1}]},
-        {text: "Option 2", profiles: [{profile: defaultProfileName, weight: 0}]}
+      return generateForcedChoiceQuestion("Option 1 vs Option 2", [
+        {text: "Gdańsk", profiles: [{profile: defaultProfileName, weight: 1}]},
+        {text: "Zakopane", profiles: [{profile: defaultProfileName, weight: 0}]}
       ]);
     case "SJT":
       return generateOptimalChoiceSJTQuestion("Opis sytuacji", [

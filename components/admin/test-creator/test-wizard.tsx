@@ -83,10 +83,7 @@ export default function TestWizard({ initialCategory }: TestWizardProps) {
             {creationStep === 3 && <TestReview />}
           </div>
 
-          <TestFooter
-            step={creationStep}
-            moveBack={handleStepBack}
-            moveForward={handleStepForward}
+          <TestFooter step={creationStep} moveBack={handleStepBack} moveForward={handleStepForward}
           />
         </form>
       </div>

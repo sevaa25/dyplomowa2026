@@ -65,7 +65,9 @@ export function TestQuestionsArray({ questionsList, expandedIndex, setExpandedIn
     }
   };
 
-  const handleToggleExpand = (index: number) => setExpandedIndex((prev) => (prev === index ? null : index))
+  const handleToggleExpand = (index: number) => {
+    setExpandedIndex((prev) => (prev === index ? null : index));
+  }
 
   if (questionsList.length === 0){
     return (

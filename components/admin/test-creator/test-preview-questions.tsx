@@ -13,7 +13,7 @@ interface TestPreviewQuestionsProps {
 
 export default function TestPreviewQuestions({questions}: TestPreviewQuestionsProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [showAdminWeights, setShowAdminWeights] = useState(true);
+  const [showAdminWeights, setShowAdminWeights] = useState(false);
   const safeIndex = Math.min(currentIndex, questions.length - 1);
   const currentQuestion = questions[safeIndex];
 
