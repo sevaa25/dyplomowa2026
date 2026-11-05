@@ -15,6 +15,8 @@ import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogFooter, 
 import { Button } from "@/components/ui/button";
 import { Loader2, Save, Send } from "lucide-react";
 import { StanTestu } from "@prisma/client";
+import { useRouter } from "next/navigation";
+import constructTest from "@/actions/test";
 
 interface TestWizardProps {
   initialCategory: CategoryDto;
@@ -24,6 +26,7 @@ export default function TestWizard({ initialCategory }: TestWizardProps) {
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
   const [creationStep, setCreationStep] = useState<TestCreationStep>(1);
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
+  const router = useRouter();
   const form = useForm<TestDto>({ resolver: zodResolver(TestSchema), mode: "onSubmit",
     defaultValues: {
       name: "",
@@ -76,8 +79,26 @@ export default function TestWizard({ initialCategory }: TestWizardProps) {
     
   };
 
-  const handleFinalSubmit = (wybranyStanTestu: StanTestu) => {
-    console.log("wsdsd");
+  const handleFinalSubmit = async (wybranyStanTestu: StanTestu) => {
+    const isFormValid = await form.trigger();
+
+    if(!isFormValid){
+      setIsConfirmModalOpen(false);
+      toast.add({type: "error", description: "Formularz zawiera błędy"})
+      return;
+    }
+
+    const values = form.getValues();
+    const result = await constructTest(values,wybranyStanTestu);
+
+    if(!result.success){
+      toast.add({type: "error", description: result.error})
+      return;
+    }
+
+    setIsConfirmModalOpen(false);
+    toast.add({type: "success", description: "Pomyślnie utworzono test"})
+    router.push("/admin/tests");
   }
 
   const handleDialogOpen = () => setIsConfirmModalOpen(true);
@@ -125,13 +146,13 @@ export default function TestWizard({ initialCategory }: TestWizardProps) {
                   </Button>
 
                   <Button type="button" disabled={form.formState.isSubmitting}onClick={() => handleFinalSubmit(StanTestu.OPUBLIKOWANY)}
-                    className="h-10 bg-[#24A1DE] text-white shadow-md shadow-[#24A1DE]/25 hover:bg-[#1f93cb] active:bg-[#1a7cae] transition-all">
+                    className="h-10 bg-send text-white shadow-md hover:bg-send-hover active:bg-send-active transition-all">
                     {form.formState.isSubmitting ? (
                       <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
                     ) : (
                       <Send className="mr-1.5 h-4 w-4" />
                     )}
-                    Zapisz i Opublikuj
+                    Opublikuj
                   </Button>
                 </div>
               </AlertDialogFooter>
