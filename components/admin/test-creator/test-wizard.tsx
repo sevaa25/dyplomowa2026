@@ -11,6 +11,10 @@ import TestMetadata from "./test-metadata";
 import TestQuestionsList from "./test-questions-list";
 import TestReview from "./test-review";
 import { toast } from "@/components/ui/toast";
+import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import { Loader2, Save, Send } from "lucide-react";
+import { StanTestu } from "@prisma/client";
 
 interface TestWizardProps {
   initialCategory: CategoryDto;
@@ -19,6 +23,7 @@ interface TestWizardProps {
 export default function TestWizard({ initialCategory }: TestWizardProps) {
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
   const [creationStep, setCreationStep] = useState<TestCreationStep>(1);
+  const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
   const form = useForm<TestDto>({ resolver: zodResolver(TestSchema), mode: "onSubmit",
     defaultValues: {
       name: "",
@@ -71,6 +76,12 @@ export default function TestWizard({ initialCategory }: TestWizardProps) {
     
   };
 
+  const handleFinalSubmit = (wybranyStanTestu: StanTestu) => {
+    console.log("wsdsd");
+  }
+
+  const handleDialogOpen = () => setIsConfirmModalOpen(true);
+
   return (
     <FormProvider {...form}>
       <div className="mx-auto w-full max-w-5xl py-8">
@@ -83,8 +94,41 @@ export default function TestWizard({ initialCategory }: TestWizardProps) {
             {creationStep === 3 && <TestReview />}
           </div>
 
-          <TestFooter step={creationStep} moveBack={handleStepBack} moveForward={handleStepForward}
-          />
+          <AlertDialog open={isConfirmModalOpen} onOpenChange={setIsConfirmModalOpen}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Potwierdzenie utworzenia testu</AlertDialogTitle>
+                        <AlertDialogDescription>Czy chcesz utworzyć ten test{" "}
+                            <strong className="text-foreground">{form.getValues("name")}</strong>{" "}
+                                ({form.getValues("questions")?.length ?? 0} pytań)? Wybierz, czy
+                                test ma zostać zapisany jako roboczy brudnopis, czy od razu opublikowany dla użytkowników.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+
+                    <AlertDialogFooter className="flex-col gap-2 sm:flex-row">
+                        <AlertDialogCancel disabled={form.formState.isSubmitting}>Anuluj</AlertDialogCancel>
+
+                        <Button type="button" variant="secondary" disabled={form.formState.isSubmitting} onClick={() => handleFinalSubmit(StanTestu.BRUDNOPIS)}>
+                            {form.formState.isSubmitting ? (
+                                <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
+                            ) : (
+                                <Save className="mr-1.5 h-4 w-4" />)}
+                            Zapisz jako Brudnopis
+                        </Button>
+
+                        <Button type="button" disabled={form.formState.isSubmitting} onClick={() => handleFinalSubmit(StanTestu.OPUBLIKOWANY)}>
+                            {form.formState.isSubmitting ? (
+                                <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
+                            ) : (
+                                <Send className="mr-1.5 h-4 w-4" />
+                            )}
+                            Zapisz i Opublikuj
+                        </Button>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
+
+          <TestFooter step={creationStep} moveBack={handleStepBack} moveForward={handleStepForward} openConfirmModal={handleDialogOpen}/>
         </form>
       </div>
     </FormProvider>

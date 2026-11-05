@@ -9,10 +9,11 @@ import { useRouter } from "next/navigation";
 interface TestFooterProps{
     step: TestCreationStep;
     moveBack: () => void;
-    moveForward: () => void
+    moveForward: () => void;
+    openConfirmModal: () => void;
 }
 
-export default function TestFooter({step, moveBack, moveForward}: TestFooterProps){
+export default function TestFooter({step, moveBack, moveForward, openConfirmModal}: TestFooterProps){
     const router = useRouter();
 
     return(
@@ -32,7 +33,7 @@ export default function TestFooter({step, moveBack, moveForward}: TestFooterProp
             </div>
             <div className="">
                 {step == 3 ? (
-                    <Button type="button" variant="secondary" onClick={() => router.push("/admin/tests")}>
+                    <Button type="button" variant="secondary" onClick={openConfirmModal}>
                         Opublikuj test
                     </Button>
                 ): (
