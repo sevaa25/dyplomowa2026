@@ -11,7 +11,7 @@ import TestMetadata from "./test-metadata";
 import TestQuestionsList from "./test-questions-list";
 import TestReview from "./test-review";
 import { toast } from "@/components/ui/toast";
-import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Loader2, Save, Send } from "lucide-react";
 import { StanTestu } from "@prisma/client";
@@ -95,38 +95,48 @@ export default function TestWizard({ initialCategory }: TestWizardProps) {
           </div>
 
           <AlertDialog open={isConfirmModalOpen} onOpenChange={setIsConfirmModalOpen}>
-                <AlertDialogContent>
-                    <AlertDialogHeader>
-                        <AlertDialogTitle>Potwierdzenie utworzenia testu</AlertDialogTitle>
-                        <AlertDialogDescription>Czy chcesz utworzyć ten test{" "}
-                            <strong className="text-foreground">{form.getValues("name")}</strong>{" "}
-                                ({form.getValues("questions")?.length ?? 0} pytań)? Wybierz, czy
-                                test ma zostać zapisany jako roboczy brudnopis, czy od razu opublikowany dla użytkowników.
-                        </AlertDialogDescription>
-                    </AlertDialogHeader>
+            <AlertDialogContent className="!max-w-2xl w-[92vw] sm:w-[640px] rounded-2xl border-2 border-border/80 bg-card p-6 shadow-2xl sm:p-8">
+              <AlertDialogHeader className="space-y-4">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary shadow-inner">
+                    <Send className="h-6 w-6 stroke-[2.2]" />
+                  </div>
+                  <div>
+                    <AlertDialogTitle className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">Potwierdzenie publikacji</AlertDialogTitle>
+                    <p className="text-xs text-muted-foreground">Wybierz tryb zapisu testu</p>
+                  </div>
+                </div>
+              </AlertDialogHeader>
 
-                    <AlertDialogFooter className="flex-col gap-2 sm:flex-row">
-                        <AlertDialogCancel disabled={form.formState.isSubmitting}>Anuluj</AlertDialogCancel>
+              <AlertDialogFooter className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between border-t border-border/60 pt-6">
+                <AlertDialogCancel disabled={form.formState.isSubmitting} variant="destructive" className="h-10 bg-destructive/10 hover:bg-destructive/20 transition-colors border-destructive/50">
+                  Anuluj
+                </AlertDialogCancel>
 
-                        <Button type="button" variant="secondary" disabled={form.formState.isSubmitting} onClick={() => handleFinalSubmit(StanTestu.BRUDNOPIS)}>
-                            {form.formState.isSubmitting ? (
-                                <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
-                            ) : (
-                                <Save className="mr-1.5 h-4 w-4" />)}
-                            Zapisz jako Brudnopis
-                        </Button>
+                <div className="flex flex-wrap items-center justify-end gap-2.5">
+                  <Button type="button" disabled={form.formState.isSubmitting} onClick={() => handleFinalSubmit(StanTestu.BRUDNOPIS)}
+                    className="h-10 bg-amber-600 text-white shadow-sm hover:bg-amber-500 active:bg-amber-700 transition-all">
+                    {form.formState.isSubmitting ? (
+                      <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
+                    ) : (
+                      <Save className="mr-1.5 h-4 w-4" />
+                    )}
+                    Zapisz jako Brudnopis
+                  </Button>
 
-                        <Button type="button" disabled={form.formState.isSubmitting} onClick={() => handleFinalSubmit(StanTestu.OPUBLIKOWANY)}>
-                            {form.formState.isSubmitting ? (
-                                <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
-                            ) : (
-                                <Send className="mr-1.5 h-4 w-4" />
-                            )}
-                            Zapisz i Opublikuj
-                        </Button>
-                    </AlertDialogFooter>
-                </AlertDialogContent>
-            </AlertDialog>
+                  <Button type="button" disabled={form.formState.isSubmitting}onClick={() => handleFinalSubmit(StanTestu.OPUBLIKOWANY)}
+                    className="h-10 bg-[#24A1DE] text-white shadow-md shadow-[#24A1DE]/25 hover:bg-[#1f93cb] active:bg-[#1a7cae] transition-all">
+                    {form.formState.isSubmitting ? (
+                      <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
+                    ) : (
+                      <Send className="mr-1.5 h-4 w-4" />
+                    )}
+                    Zapisz i Opublikuj
+                  </Button>
+                </div>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
 
           <TestFooter step={creationStep} moveBack={handleStepBack} moveForward={handleStepForward} openConfirmModal={handleDialogOpen}/>
         </form>
