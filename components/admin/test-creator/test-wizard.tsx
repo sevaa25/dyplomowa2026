@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Loader2, Save, Send } from "lucide-react";
 import { StanTestu } from "@prisma/client";
 import { useRouter } from "next/navigation";
-import constructTest from "@/actions/test";
+import { constructTest } from "@/actions/test";
 import { useTestDraft, useTestDraftActions, useTestDraftStep, useTestHydration} from "@/stores/useTestDraftStore";
 
 interface TestWizardProps {

@@ -4,8 +4,10 @@ import { useMemo, useState } from "react"
 import { useForm, FormProvider, useWatch } from "react-hook-form"
 import { CategoryItemDto, TestItemDto } from "@/lib/test-picker"
 import { Button } from "@/components/ui/button"
-import { ChevronLeft, ChevronRight } from "lucide-react"
+import { ChevronLeft, ChevronRight, Edit, Trash2 } from "lucide-react"
+import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "../ui/alert-dialog"
 import { TestFilter } from "@/components/shared/test-filter"
+import { removeTest } from "@/actions/test"
 
 const TESTS_PER_PAGE = 7
 const RECENCY_DAYS: Record<string, number> = { "1d": 1, "7d": 7, "30d": 30, "90d": 90 }
@@ -27,15 +29,11 @@ interface TestListProps {
 
 export default function TestList({ existingTests, existingCategories, isAdmin = false}: TestListProps) {
   const [currentPage, setCurrentPage] = useState(1)
-  const methods = useForm<TestFiltersFormValues>({
-    defaultValues: {
-      searchQuery: "",
-      appliedSearch: "",
-      selectedCategories: [],
-      testRecency: "",
-      testStatus: "",
-    },
-  })
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [deletedTestId, setDeletedTestId] = useState("");
+  const methods = useForm<TestFiltersFormValues>({ defaultValues: { searchQuery: "", appliedSearch: "", selectedCategories: [],
+      testRecency: "", testStatus: ""}})
   const appliedSearch = useWatch({control: methods.control, name: "appliedSearch"})
   const selectedCategories = useWatch({control: methods.control, name: "selectedCategories"})
   const testRecency = useWatch({control: methods.control, name: "testRecency"})
@@ -67,6 +65,18 @@ export default function TestList({ existingTests, existingCategories, isAdmin = 
     const start = (currentPage - 1) * TESTS_PER_PAGE
     return filteredTests.slice(start, start + TESTS_PER_PAGE)
   }, [filteredTests, currentPage])
+
+  const handleOpenDialog = (id: string) => {
+    setIsModalOpen(true);
+    setDeletedTestId(id);
+  }
+  const handleTestRemoval =  async () => {
+    setIsLoading(true);
+    await removeTest(deletedTestId);
+    setIsLoading(false);
+    setIsModalOpen(false);
+  }
+
 
   return (
     <FormProvider {...methods}>
@@ -107,16 +117,16 @@ export default function TestList({ existingTests, existingCategories, isAdmin = 
                   paginatedTests.map((test) => (
                     <article key={test.TestId}
                       className="group flex flex-col justify-between rounded-xl border border-neutral-200 bg-white p-4 shadow-md transition-all duration-200 hover:border-cyan-500 hover:bg-cyan-50/60">
-                      <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2.5">
                           <h2 className="text-base font-bold text-blue-600 transition-colors hover:text-blue-800">{test.Nazwa}</h2>
-
                           <span className="rounded-md border border-neutral-200/80 bg-neutral-50 px-1.5 py-0.5 text-[11px] font-mono font-semibold text-neutral-700 shadow-2xs">
                             v{test.Wersja}
                           </span>
 
                           {isAdmin && (
-                            <span className={`rounded-md border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider shadow-2xs ${
+                            <span
+                              className={`rounded-md border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider shadow-2xs ${
                                 test.Stan === "OPUBLIKOWANY" ? "border-emerald-200 bg-emerald-50 text-emerald-700"
                                   : "border-amber-200 bg-amber-50 text-amber-800"}`}>
                               {test.Stan}
@@ -124,10 +134,24 @@ export default function TestList({ existingTests, existingCategories, isAdmin = 
                           )}
                         </div>
 
-                        <span className="text-xs text-neutral-500">
-                          Autor:{" "}
-                          <strong className="font-medium text-neutral-800">{test.Uzytkownik.Imie || test.Uzytkownik.Email}</strong>
-                        </span>
+                        <div className="flex items-center gap-3">
+                          <span className="text-xs text-neutral-500">
+                            Autor:{" "}
+                            <strong className="font-medium text-neutral-800">{test.Uzytkownik.Imie || test.Uzytkownik.Email}</strong>
+                          </span>
+
+                          <div className="flex items-center gap-1">
+                            <Button type="button" variant="ghost" size="icon"
+                              className="h-8 w-8 text-blue-600 transition-all hover:scale-110 hover:bg-white" title="Edytuj test">
+                              <Edit className="h-4 w-4" />
+                            </Button>
+
+                            <Button type="button" variant="ghost" size="icon" onClick={() => handleOpenDialog(test.TestId)}
+                              className="h-8 w-8 text-destructive transition-all hover:scale-110 hover:bg-white" title="Usuń test">
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </div>
                       </div>
 
                       <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
@@ -154,6 +178,34 @@ export default function TestList({ existingTests, existingCategories, isAdmin = 
           </div>
 
           <TestFilter categories={existingCategories} isAdmin={isAdmin} onFilterChange={() => setCurrentPage(1)}/>
+          <AlertDialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+              <AlertDialogContent className="!max-w-2xl w-[92vw] sm:w-[640px] rounded-2xl border-2 border-border/80 bg-card p-6 shadow-2xl sm:p-8">
+                  <AlertDialogHeader className="space-y-4">
+                      <div className="flex items-center gap-3">
+                      <div>
+                          <AlertDialogTitle className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">Potwierdzenie usunięcia</AlertDialogTitle>
+                          <p className="text-xs text-muted-foreground">Czy na pewno chcesz usunąć?</p>
+                      </div>
+                      </div>
+                  </AlertDialogHeader>
+
+                  <AlertDialogFooter className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between border-t border-border/60 pt-6">
+                      <AlertDialogCancel variant="destructive" disabled={isLoading}
+                      className="h-10 bg-destructive/10 hover:bg-destructive/20 transition-colors border-destructive/50">
+                      Anuluj
+                      </AlertDialogCancel>
+
+                      <div className="flex flex-wrap items-center justify-end gap-2.5">
+
+                      <Button type="button" className="h-10 bg-send text-white shadow-md hover:bg-send-hover active:bg-send-active transition-all"
+                          onClick={handleTestRemoval} disabled={isLoading}>
+                          <Trash2 className="h-4 w-4"/>
+                          Usuń
+                      </Button>
+                      </div>
+                  </AlertDialogFooter>
+              </AlertDialogContent>
+          </AlertDialog>
         </div>
       </section>
     </FormProvider>

@@ -9,7 +9,8 @@ import { TestDto, TestSchema } from "@/lib/validations/test";
 import { StanTestu } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 
-export default async function constructTest(values: TestDto, wybranyStanTestu: StanTestu = StanTestu.BRUDNOPIS): Promise<CreateTestActionResult>{
+
+export const constructTest = async (values: TestDto, wybranyStanTestu: StanTestu = StanTestu.BRUDNOPIS): Promise<CreateTestActionResult> =>{
     try{
         const session = await auth();
         const creatorId = session?.user.id;
@@ -40,4 +41,19 @@ export default async function constructTest(values: TestDto, wybranyStanTestu: S
         console.error("Nie dało się utworzyć testu");
         return {success: false, error: "Wystąpił nieoczekiwany błąd podczas tworzenia testu"}
     }
+}
+
+
+
+export const removeTest = async (testId: string) =>{
+    const deletedTest = await prisma.test.findUnique({
+        where: {TestId: testId}
+    })
+    
+    if(!deletedTest) throw new Error ("Nie znaleziono testu do usunięcia")
+    
+    await prisma.test.delete({
+        where: {TestId: deletedTest.TestId}
+    })
+    revalidatePath("/admin/tests");
 }
