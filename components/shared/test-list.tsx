@@ -193,14 +193,14 @@ export default function TestList({ existingTests, existingCategories, isAdmin = 
                   </AlertDialogHeader>
 
                   <AlertDialogFooter className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between border-t border-border/60 pt-6">
-                      <AlertDialogCancel variant="destructive" disabled={isLoading}
-                      className="h-10 bg-destructive/10 hover:bg-destructive/20 transition-colors border-destructive/50">
+                      <AlertDialogCancel variant="ghost" className="h-10 hover:bg-primary/20 transition-colors border-muted/50" 
+                      disabled={isLoading}>
                       Anuluj
                       </AlertDialogCancel>
 
                       <div className="flex flex-wrap items-center justify-end gap-2.5">
 
-                      <Button type="button" className="h-10 bg-send text-white shadow-md hover:bg-send-hover active:bg-send-active transition-all"
+                      <Button type="button" variant="destructive" className="h-10 bg-destructive/10 hover:bg-destructive/20 transition-colors border-destructive/50"
                           onClick={handleTestRemoval} disabled={isLoading}>
                           <Trash2 className="h-4 w-4"/>
                           Usuń

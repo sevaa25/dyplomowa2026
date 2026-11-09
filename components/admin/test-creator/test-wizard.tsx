@@ -25,6 +25,7 @@ interface TestWizardProps {
 }
 
 export default function TestWizard({ initialCategory }: TestWizardProps) {
+  const [isLoading, setIsLoading] = useState(false);
   const expandedIndex = useTestExpandedIndex();
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
   const [isReady, setIsReady] = useState(false);
@@ -72,6 +73,7 @@ export default function TestWizard({ initialCategory }: TestWizardProps) {
   };
 
   const handleFinalSubmit = async (wybranyStanTestu: StanTestu) => {
+    setIsLoading(true);
     const isFormValid = await form.trigger();
 
     if (!isFormValid) {
@@ -89,6 +91,7 @@ export default function TestWizard({ initialCategory }: TestWizardProps) {
     }
 
     clearDraft();
+    setIsLoading(false);
     setIsConfirmModalOpen(false);
     toast.add({ type: "success", description: "Pomyślnie utworzono test" });
     router.push("/admin/tests");
@@ -135,29 +138,21 @@ export default function TestWizard({ initialCategory }: TestWizardProps) {
               </AlertDialogHeader>
 
               <AlertDialogFooter className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between border-t border-border/60 pt-6">
-                <AlertDialogCancel disabled={form.formState.isSubmitting} variant="destructive"
+                <AlertDialogCancel disabled={isLoading} variant="destructive"
                   className="h-10 bg-destructive/10 hover:bg-destructive/20 transition-colors border-destructive/50">
                   Anuluj
                 </AlertDialogCancel>
 
                 <div className="flex flex-wrap items-center justify-end gap-2.5">
-                  <Button type="button" disabled={form.formState.isSubmitting} onClick={() => handleFinalSubmit(StanTestu.BRUDNOPIS)}
+                  <Button type="button" disabled={isLoading} onClick={() => handleFinalSubmit(StanTestu.BRUDNOPIS)}
                     className="h-10 bg-amber-600 text-white shadow-sm hover:bg-amber-500 active:bg-amber-700 transition-all">
-                    {form.formState.isSubmitting ? (
-                      <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
-                    ) : (
                       <Save className="mr-1.5 h-4 w-4" />
-                    )}
                     Zapisz jako Brudnopis
                   </Button>
 
-                  <Button type="button" disabled={form.formState.isSubmitting} onClick={() => handleFinalSubmit(StanTestu.OPUBLIKOWANY)}
+                  <Button type="button" disabled={isLoading} onClick={() => handleFinalSubmit(StanTestu.OPUBLIKOWANY)}
                     className="h-10 bg-send text-white shadow-md hover:bg-send-hover active:bg-send-active transition-all">
-                    {form.formState.isSubmitting ? (
-                      <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
-                    ) : (
                       <Send className="mr-1.5 h-4 w-4" />
-                    )}
                     Opublikuj
                   </Button>
                 </div>
