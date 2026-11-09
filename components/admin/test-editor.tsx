@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { FormProvider, useForm } from "react-hook-form";
+import { FormProvider, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { StanTestu } from "@prisma/client";
 import { ArrowLeft, ArrowRight, Lock, Save, Send, Unlock } from "lucide-react";
@@ -41,15 +41,15 @@ export default function TestEditor({ testContext }: TestEditorProps) {
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const hasSubmissions = submissionsCount > 0;
-  const form = useForm<TestDto>({ resolver: zodResolver(TestSchema), mode: "onTouched", defaultValues: initialDto});
+  const form = useForm<TestDto>({ resolver: zodResolver(TestSchema), mode: "onSubmit", defaultValues: initialDto});
   const {handleStepForward} = useTestStepForward(form);
 
   useEffect(() => {
     initEditor(hasSubmissions);
   }, [testId, hasSubmissions, initEditor]);
 
-  const currentValues = form.watch();
-  const { hasChanges, isChangeStructural } = checkTestChanges(initialDto, currentValues);
+  const currentValues = useWatch({control: form.control, defaultValue: initialDto})
+  const { hasChanges, isChangeStructural } = checkTestChanges(initialDto, currentValues as TestDto);
   const willClone = hasSubmissions && isChangeStructural;
 
   const handleSave = (targetStatus: StanTestu) => {
@@ -139,30 +139,34 @@ export default function TestEditor({ testContext }: TestEditorProps) {
         </div>
 
         <AlertDialog open={isConfirmModalOpen} onOpenChange={setIsConfirmModalOpen}>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>
-                {willClone ? `Utworzenie wersji v${version + 1}` : "Zapisanie zmian w teście"}
-              </AlertDialogTitle>
-              <AlertDialogDescription>
-                {willClone
-                  ? `Wykryto zmiany w strukturze pytań lub profili. Obecny test (v${version}) zostanie przeniesiony do archiwum, a w jego miejsce powstanie nowa wersja (v${version + 1}).`
-                  : `Czy chcesz zapisać wprowadzone zmiany w teście „${form.getValues("name")}” (v${version})?`}
-              </AlertDialogDescription>
+          <AlertDialogContent className="!max-w-2xl w-[92vw] sm:w-[640px] rounded-2xl border-2 border-border/80 bg-card p-6 shadow-2xl sm:p-8">
+            <AlertDialogHeader className="space-y-4">
+              <div>
+                <div>
+                  <AlertDialogTitle className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+                    {willClone ? `Utworzenie wersji v${version + 1}` : "Zapis zmian w teście"}
+                  </AlertDialogTitle>
+                </div>
+              </div>
             </AlertDialogHeader>
 
-            <AlertDialogFooter className="flex-col gap-2 sm:flex-row">
-              <AlertDialogCancel disabled={isPending}>Wróć</AlertDialogCancel>
+            <AlertDialogFooter className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between border-t border-border/60 pt-6">
+              <AlertDialogCancel disabled={isPending} variant="destructive"
+                  className="h-10 bg-destructive/10 hover:bg-destructive/20 transition-colors border-destructive/50">Wróć</AlertDialogCancel>
 
-              <Button type="button" variant="outline" disabled={isPending} onClick={() => handleSave(StanTestu.BRUDNOPIS)}>
-                <Save className="mr-1.5 h-4 w-4" />
-                Zapisz jako Brudnopis
-              </Button>
+              <div className="flex flex-wrap items-center justify-end gap-2.5">
+                <Button type="button" variant="outline" disabled={isPending} onClick={() => handleSave(StanTestu.BRUDNOPIS)}
+                  className="h-10 bg-amber-600 text-white shadow-sm hover:bg-amber-500 active:bg-amber-700 transition-all">
+                  <Save className="mr-1.5 h-4 w-4" />
+                  Zapisz jako Brudnopis
+                </Button>
 
-              <Button type="button" disabled={isPending} onClick={() => handleSave(StanTestu.OPUBLIKOWANY)}>
-                <Send className="mr-1.5 h-4 w-4" />
-                Zapisz i Opublikuj
-              </Button>
+                <Button type="button" disabled={isPending} onClick={() => handleSave(StanTestu.OPUBLIKOWANY)}
+                  className="h-10 bg-send text-white shadow-md hover:bg-send-hover active:bg-send-active transition-all">
+                  <Send className="mr-1.5 h-4 w-4" />
+                  Opublikuj
+                </Button>
+              </div>
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
