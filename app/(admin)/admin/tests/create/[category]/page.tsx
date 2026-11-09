@@ -1,4 +1,4 @@
-import AdminNavBar from "@/components/admin/shared/admin-navbar";
+import NavBar from "@/components/admin/shared/admin-navbar";
 import TestWizard from "@/components/admin/test-creator/test-wizard";
 import Footer from "@/components/footer";
 import {dto_categories } from "@/data/categories-ui";
@@ -20,7 +20,7 @@ export default async function TestCreatorPage({params}: TestCreatorPageProps){
 
      return (
         <div className="flex min-h-screen flex-col bg-background text-foreground">
-            <AdminNavBar/>
+            <NavBar isAdminView={true}/>
             <main className="flex flex-1 flex-col">
                 <TestWizard initialCategory={categoryMatched}/>
             </main>

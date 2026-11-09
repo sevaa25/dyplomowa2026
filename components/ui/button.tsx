@@ -21,6 +21,7 @@ const buttonVariants = cva(
         link: "text-primary underline-offset-4 hover:underline",
         gold: "bg-gold text-black font-medium hover:bg-gold/90 shadow-sm rounded-md transition-colors",
         maroon: "rounded-md bg-maroon text-gold font-medium hover:bg-maroon-hover shadow-md transition-colors px-4 py-2",
+        ice: "bg-ice text-navy font-medium hover:bg-ice/90 shadow-sm rounded-md transition-colors"
       },
       size: {
         default:

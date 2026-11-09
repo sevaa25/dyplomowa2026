@@ -1,4 +1,4 @@
-import AdminNavBar from "@/components/admin/shared/admin-navbar";
+import NavBar from "@/components/admin/shared/admin-navbar";
 import TestEditor from "@/components/admin/test-editor";
 import Footer from "@/components/footer";
 import { getTestForEdit } from "@/lib/services/get-test";
@@ -15,7 +15,7 @@ export default async function TestEditorPage({params}: TestEditorPageProps){
 
     return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
-        <AdminNavBar/>
+        <NavBar isAdminView={true}/>
         <main className="flex-1 px-4 py-8 sm:px-8">
             <TestEditor testContext={testContext}/>
         </main>
