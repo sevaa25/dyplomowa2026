@@ -1,4 +1,4 @@
-import AdminNavBar from "@/components/admin/admin-navbar";
+import AdminNavBar from "@/components/admin/shared/admin-navbar";
 import TestWizard from "@/components/admin/test-creator/test-wizard";
 import Footer from "@/components/footer";
 import {dto_categories } from "@/data/categories-ui";

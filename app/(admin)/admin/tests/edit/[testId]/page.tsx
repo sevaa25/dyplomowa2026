@@ -1,4 +1,4 @@
-import AdminNavBar from "@/components/admin/admin-navbar";
+import AdminNavBar from "@/components/admin/shared/admin-navbar";
 import TestEditor from "@/components/admin/test-editor";
 import Footer from "@/components/footer";
 import { getTestForEdit } from "@/lib/services/get-test";

@@ -1,4 +1,4 @@
-import AdminNavBar from "@/components/admin/admin-navbar";
+import AdminNavBar from "@/components/admin/shared/admin-navbar";
 import Footer from "@/components/footer";
 import TestCategorySelect from "@/components/shared/test-category-selector";
 

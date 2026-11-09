@@ -17,21 +17,22 @@ import { Loader2, Save, Send } from "lucide-react";
 import { StanTestu } from "@prisma/client";
 import { useRouter } from "next/navigation";
 import { constructTest } from "@/actions/test";
-import { useTestDraft, useTestDraftActions, useTestDraftStep, useTestHydration} from "@/stores/useTestDraftStore";
+import { useTestDraft, useTestDraftActions, useTestDraftStep, useTestExpandedIndex, useTestHydration} from "@/stores/useTestDraftStore";
+import { useTestStepForward } from "@/lib/hooks/useTestStepForward";
 
 interface TestWizardProps {
   initialCategory: CategoryDto;
 }
 
 export default function TestWizard({ initialCategory }: TestWizardProps) {
-  const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
+  const expandedIndex = useTestExpandedIndex();
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
   const [isReady, setIsReady] = useState(false);
   const router = useRouter();
   const creationStep = useTestDraftStep();
   const draft = useTestDraft();
   const hasHydrated = useTestHydration();
-  const { setStep, setDraft, clearDraft } = useTestDraftActions();
+  const { setStep, setDraft, clearDraft, setExpandedIndex } = useTestDraftActions();
   const form = useForm<TestDto>({ resolver: zodResolver(TestSchema),
     mode: "onSubmit",
     defaultValues: {
@@ -42,6 +43,7 @@ export default function TestWizard({ initialCategory }: TestWizardProps) {
       questions: [],
     },
   });
+  const { handleStepForward } = useTestStepForward(form);
 
   useEffect(() => {
     if (!hasHydrated) return;
@@ -67,41 +69,6 @@ export default function TestWizard({ initialCategory }: TestWizardProps) {
 
   const handleStepBack = () => {
     if (creationStep > 1) setStep((creationStep - 1) as TestCreationStep);
-  };
-
-  const handleStepForward = async () => {
-    if (creationStep === 1) {
-      const isStep1Valid = await form.trigger(["name", "description", "categories", "profiles"]);
-
-      if (isStep1Valid) {
-        setStep(2);
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      } else {
-        toast.add({ type: "error", description: "Popraw błędy zanim przejść dalej" });
-      }
-    } else if (creationStep === 2) {
-      const isStep2Valid = await form.trigger("questions");
-
-      if (!isStep2Valid) {
-        const questionErrors = form.formState.errors.questions;
-
-        if (Array.isArray(questionErrors)) {
-          const firstErrorIndex = questionErrors.findIndex((err) => Boolean(err));
-
-          if (firstErrorIndex !== -1) {
-            setExpandedIndex(firstErrorIndex);
-            toast.add({ type: "error", description: `Popraw błędy zanim przejść dalej` });
-          }
-        }
-        return;
-      }
-      setStep(3);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } else {
-      if (creationStep < 3) {
-        setStep((creationStep + 1) as TestCreationStep);
-      }
-    }
   };
 
   const handleFinalSubmit = async (wybranyStanTestu: StanTestu) => {
