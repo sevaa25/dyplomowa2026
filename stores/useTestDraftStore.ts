@@ -6,10 +6,13 @@ import { TestCreationStep } from "@/data/tests-data";
 interface TestDraftState {
   step: TestCreationStep;
   draft: TestDto | null;
+  isUnlocked: boolean;
   _hasHydrated: boolean;
   actions: {
     setStep: (step: TestCreationStep) => void;
+    setIsUnlocked: (isUncloked: boolean) => void;
     setDraft: (data: TestDto) => void;
+    initEditor: (hasSubmisions: boolean) => void;
     updateDraft: (data: Partial<TestDto>) => void;
     clearDraft: () => void;
     setHasHydrated: (state: boolean) => void;
@@ -20,10 +23,13 @@ export const useTestDraftStore = create<TestDraftState>()(
   persist((set) => ({
       step: 1,
       draft: null,
+      isUnlocked: true,
       _hasHydrated: false,
       actions: {
         setStep: (step) => set({ step }),
+        setIsUnlocked: (isUnlocked) => set({isUnlocked}),
         setDraft: (draft) => set({ draft }),
+        initEditor: (hasSubmission) => set({step: 1, isUnlocked: !hasSubmission}),
         updateDraft: (partialData) => set((state) => ({ draft: state.draft ? { ...state.draft, ...partialData } : null})),
         clearDraft: () => set({ draft: null, step: 1 }),
         setHasHydrated: (state) => set({ _hasHydrated: state }),
@@ -46,5 +52,6 @@ export const useTestDraftStore = create<TestDraftState>()(
 
 export const useTestDraftStep =  () => useTestDraftStore((state)=> state.step);
 export const useTestDraft = () => useTestDraftStore((state) => state.draft);
+export const useTestUnlocked = () => useTestDraftStore((state) => state.isUnlocked);
 export const useTestHydration = () => useTestDraftStore((state) => state._hasHydrated);
 export const useTestDraftActions = () => useTestDraftStore((state) => state.actions);

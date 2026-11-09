@@ -1,24 +1,23 @@
 import prisma from "@/lib/prisma";
+import { StanTestu } from "@prisma/client";
 import { TestDto } from "../validations/test";
 
-export default async function createTest(input: TestDto, adminId: string) {
-  const definedProfiles = new Set(
-    input.profiles.map((p) => p.name.trim().toLowerCase())
-  );
+export interface CreateTestOptions {
+  status?: StanTestu;
+  version?: number;
+  parentTestId?: string | null;
+}
 
-  if (definedProfiles.size !== input.profiles.length) {
-    throw new Error("Lista profili zawiera zduplikowane nazwy.");
-  }
+export default async function createTest(input: TestDto, adminId: string, options?: CreateTestOptions) {
+  const definedProfiles = new Set(input.profiles.map((p) => p.name.trim().toLowerCase()));
+
+  if (definedProfiles.size !== input.profiles.length) throw new Error("Lista profili zawiera duplikaty");
 
   for (const question of input.questions) {
     for (const answer of question.answers) {
       for (const link of answer.profiles) {
         const normalizedKey = link.profile.trim().toLowerCase();
-        if (!definedProfiles.has(normalizedKey)) {
-          throw new Error(
-            `Nie znaleziono profilu o podanym kluczu "${link.profile}"`
-          );
-        }
+        if (!definedProfiles.has(normalizedKey)) throw new Error(`Nie znaleziono profilu o podanym kluczu "${link.profile}"`);
       }
     }
   }
@@ -31,6 +30,9 @@ export default async function createTest(input: TestDto, adminId: string) {
           Nazwa: input.name.trim(),
           Opis: input.description,
           UzytkownikId: adminId,
+          Stan: options?.status ?? StanTestu.BRUDNOPIS,
+          Wersja: options?.version ?? 1,
+          TestNadrzednyId: options?.parentTestId ?? null,
           KategorieTestu: {
             create: input.categories.map((category) => {
               const catName = category.name.trim();
@@ -54,16 +56,11 @@ export default async function createTest(input: TestDto, adminId: string) {
             })),
           },
         },
-        include: {
-          Profile: true,
-        },
+        include: { Profile: true},
       });
 
       for (const createdProfil of newTest.Profile) {
-        profilIdMap.set(
-          createdProfil.ProfilWartoscTekstowa.trim().toLowerCase(),
-          createdProfil.ProfilId
-        );
+        profilIdMap.set(createdProfil.ProfilWartoscTekstowa.trim().toLowerCase(),createdProfil.ProfilId);
       }
 
       for (let i = 0; i < input.questions.length; ++i) {
@@ -82,9 +79,7 @@ export default async function createTest(input: TestDto, adminId: string) {
                   createMany: {
                     skipDuplicates: true,
                     data: odp.profiles.map((powiazanie) => {
-                      const normalizedKey = powiazanie.profile
-                        .trim()
-                        .toLowerCase();
+                      const normalizedKey = powiazanie.profile.trim().toLowerCase();
                       return {
                         ProfilId: profilIdMap.get(normalizedKey)!,
                         WartoscStopniaPowiazania: powiazanie.weight,
@@ -101,7 +96,7 @@ export default async function createTest(input: TestDto, adminId: string) {
       return newTest;
     },
     {
-      timeout: 15000, 
+      timeout: 15000,
     }
   );
 }

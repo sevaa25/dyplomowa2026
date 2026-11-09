@@ -10,7 +10,7 @@ interface TestFooterProps{
     step: TestCreationStep;
     moveBack: () => void;
     moveForward: () => void;
-    openConfirmModal: () => void;
+    openConfirmModal: (v: boolean) => void;
 }
 
 export default function TestFooter({step, moveBack, moveForward, openConfirmModal}: TestFooterProps){
@@ -33,7 +33,7 @@ export default function TestFooter({step, moveBack, moveForward, openConfirmModa
             </div>
             <div className="">
                 {step == 3 ? (
-                    <Button type="button" variant="secondary" onClick={openConfirmModal}>
+                    <Button type="button" variant="secondary" onClick={() => openConfirmModal(true)}>
                         Opublikuj test
                     </Button>
                 ): (

@@ -9,8 +9,8 @@ import { DefaultQuestionType } from "@/data/tests-data";
 import { createQuestionFromTemplate } from "@/lib/services/test-questions-utilities";
 
 interface TestQuestionsListProps  {
-    expandedIndex: number | null;
-    setExpandedIndex: (index: number | null | ((prev: number | null) => number | null)) => void;
+    expandedIndex?: number | null;
+    setExpandedIndex?: (index: number | null | ((prev: number | null) => number | null)) => void;
 }
 
 export default function TestQuestionsList({expandedIndex, setExpandedIndex}:TestQuestionsListProps) {
@@ -29,7 +29,7 @@ export default function TestQuestionsList({expandedIndex, setExpandedIndex}:Test
       <TestDefaults defaultQuestionType={defaultQuestionType} setDefaultQuestionType={setDefaultQuestionType}
         defaultTargetedProfile={defaultTargetedProfile} setDefaultTargetedProfile={setDefaultTargetedProfile}
         profiles={testProfiles} questionsCount={questionsList.length} onAddQuestion={handleAddQuestion}/>
-      <TestQuestionsArray questionsList={questionsList} expandedIndex={expandedIndex} setExpandedIndex={setExpandedIndex}
+      <TestQuestionsArray questionsList={questionsList} expandedIndex={expandedIndex!} setExpandedIndex={setExpandedIndex!}
         move={move} removeQuestion={remove} insertQuestion={insert} onAddQuestion={handleAddQuestion}/>
     </div>
   );

@@ -8,6 +8,7 @@ import { ChevronLeft, ChevronRight, Edit, Trash2 } from "lucide-react"
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "../ui/alert-dialog"
 import { TestFilter } from "@/components/shared/test-filter"
 import { removeTest } from "@/actions/test"
+import Link from "next/link"
 
 const TESTS_PER_PAGE = 7
 const RECENCY_DAYS: Record<string, number> = { "1d": 1, "7d": 7, "30d": 30, "90d": 90 }
@@ -141,10 +142,12 @@ export default function TestList({ existingTests, existingCategories, isAdmin = 
                           </span>
 
                           <div className="flex items-center gap-1">
-                            <Button type="button" variant="ghost" size="icon"
-                              className="h-8 w-8 text-blue-600 transition-all hover:scale-110 hover:bg-white" title="Edytuj test">
-                              <Edit className="h-4 w-4" />
-                            </Button>
+                            <Link href={`/admin/tests/edit/${test.TestId}`}>
+                              <Button type="button" variant="ghost" size="icon"
+                                className="h-8 w-8 text-blue-600 transition-all hover:scale-110 hover:bg-white" title="Edytuj test">
+                                <Edit className="h-4 w-4" />
+                              </Button>
+                            </Link>
 
                             <Button type="button" variant="ghost" size="icon" onClick={() => handleOpenDialog(test.TestId)}
                               className="h-8 w-8 text-destructive transition-all hover:scale-110 hover:bg-white" title="Usuń test">

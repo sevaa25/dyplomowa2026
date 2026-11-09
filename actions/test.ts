@@ -1,13 +1,16 @@
 "use server"
 
 export type CreateTestActionResult = { success: boolean; error?: string}
+export type UpdateTestActionResult = { success: true; testId: string; isCloned: boolean; version: number} | { success: false; error: string};
 
 import { auth } from "@/auth";
 import prisma from "@/lib/prisma";
 import createTest from "@/lib/services/test-creator";
+import { updateTestDB } from "@/lib/services/update-test";
 import { TestDto, TestSchema } from "@/lib/validations/test";
 import { StanTestu } from "@prisma/client";
 import { revalidatePath } from "next/cache";
+
 
 
 export const constructTest = async (values: TestDto, wybranyStanTestu: StanTestu = StanTestu.BRUDNOPIS): Promise<CreateTestActionResult> =>{
@@ -43,7 +46,28 @@ export const constructTest = async (values: TestDto, wybranyStanTestu: StanTestu
     }
 }
 
+export const updateTest = async (testId: string, rawInput: TestDto, targetStatus: StanTestu): Promise<UpdateTestActionResult> => {
+    try {
+        const session = await auth();
+        const creatorId = session?.user.id;
+        const isAdmin = session?.user.rola === "ADMIN";
 
+        if(!creatorId) return {success: false, error: "Zaloguj się"}
+        if(!isAdmin) return {success: false, error: "Brak uprawnien do edycji testu"}
+
+
+        const validatedFields = TestSchema.safeParse(rawInput);
+        if (!validatedFields.success) return { success: false, error: validatedFields.error.issues[0].message };
+        
+        const result = await updateTestDB(testId, validatedFields.data, creatorId, targetStatus);
+
+        revalidatePath("/admin/tests");
+        return { success: true, ...result };
+    } 
+    catch (error) {
+        return { success: false, error: error instanceof Error ? error.message : "Błąd zapisu."};
+    }
+}
 
 export const removeTest = async (testId: string) =>{
     const deletedTest = await prisma.test.findUnique({
