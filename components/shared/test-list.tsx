@@ -1,7 +1,7 @@
 "use client"
 
-import { useMemo, useState } from "react"
-import { useForm, FormProvider, useWatch } from "react-hook-form"
+import { useEffect, useMemo, useState } from "react"
+import { useForm, FormProvider } from "react-hook-form"
 import { CategoryItemDto, TestItemDto } from "@/lib/test-picker"
 import { Button } from "@/components/ui/button"
 import { ChevronLeft, ChevronRight, Edit, Trash2 } from "lucide-react"
@@ -9,7 +9,7 @@ import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogFooter, 
 import { TestFilter } from "@/components/shared/test-filter"
 import { removeTest } from "@/actions/test"
 import Link from "next/link"
-import { useSearchParams } from "next/navigation"
+import { usePathname, useRouter, useSearchParams } from "next/navigation"
 
 const TESTS_PER_PAGE = 7
 const RECENCY_DAYS: Record<string, number> = { "1d": 1, "7d": 7, "30d": 30, "90d": 90 }
@@ -30,18 +30,57 @@ interface TestListProps {
 }
 
 export default function TestList({ existingTests, existingCategories, isAdmin = false}: TestListProps) {
+  const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
-  const initialCategory = searchParams.get("category");
-  const [currentPage, setCurrentPage] = useState(1);
+  const currentPage = Number(searchParams.get("page") || 1);
+  const appliedSearch = searchParams.get("search") || searchParams.get("q") || "";
+  const selectedCategories = useMemo(() => {
+    return searchParams.getAll("category").length > 0
+      ? searchParams.getAll("category")
+      : (searchParams.get("category") ? [searchParams.get("category")!] : searchParams.getAll("cat"))
+  }, [searchParams]);
+  const testRecency = searchParams.get("recency") || searchParams.get("time") || "";
+  const testStatus = searchParams.get("status") || "";
+
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [deletedTestId, setDeletedTestId] = useState("");
-  const methods = useForm<TestFiltersFormValues>({ defaultValues: { searchQuery: "", appliedSearch: "", 
-    selectedCategories: initialCategory ? [initialCategory] : [], testRecency: "", testStatus: ""}})
-  const appliedSearch = useWatch({control: methods.control, name: "appliedSearch"})
-  const selectedCategories = useWatch({control: methods.control, name: "selectedCategories"})
-  const testRecency = useWatch({control: methods.control, name: "testRecency"})
-  const testStatus = useWatch({control: methods.control, name: "testStatus"})
+  const methods = useForm<TestFiltersFormValues>({ defaultValues: { searchQuery: appliedSearch, appliedSearch, 
+    selectedCategories, testRecency, testStatus}})
+
+  useEffect(() => {
+    methods.reset({ searchQuery: appliedSearch, appliedSearch, selectedCategories, testRecency, testStatus});
+  }, [appliedSearch, methods, selectedCategories, testRecency, testStatus]);
+
+  const updateFilters = (updates: Record<string, string | string[] | null>) => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("cat");
+    params.delete("q");
+    params.delete("time");
+
+    Object.entries(updates).forEach(([key, value]) => {
+      params.delete(key);
+      if (Array.isArray(value)) {
+        value.forEach((v) => params.append(key, v));
+      } else if (value && value !== "ALL" && value !== "all") {
+        params.set(key, value);
+      }
+    });
+    if (!("page" in updates)) {
+      params.delete("page");
+    }
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+  };
+
+  const handleFilterChange = () => {
+    const values = methods.getValues();
+    updateFilters({ search: values.appliedSearch || null, category: values.selectedCategories.length > 0 ? values.selectedCategories : null,
+      recency: values.testRecency || null, status: values.testStatus || null});
+  };
+
+  const handlePageChange = (newPage: number) => updateFilters({ page: newPage <= 1 ? null : String(newPage) });
+  
   const filteredTests = useMemo(() => {
     const now = new Date().getTime()
 
@@ -49,7 +88,8 @@ export default function TestList({ existingTests, existingCategories, isAdmin = 
       if (!isAdmin && test.Stan !== "OPUBLIKOWANY") return false
       if (isAdmin && testStatus && testStatus !== "ALL" && test.Stan !== testStatus) return false
       if (appliedSearch && !test.Nazwa.toLowerCase().includes(appliedSearch)) return false
-      if ( selectedCategories.length > 0 && !test.KategorieTestu.some(({ Kategoria }) => selectedCategories.includes(Kategoria.KategoriaWartoscTekstowa))) {
+      if ( selectedCategories.length > 0 && !test.KategorieTestu.some(({ Kategoria }) => 
+        selectedCategories.includes(Kategoria.KategoriaWartoscTekstowa))) {
         return false
       }
       if (testRecency && testRecency !== "all") {
@@ -81,7 +121,6 @@ export default function TestList({ existingTests, existingCategories, isAdmin = 
     setIsModalOpen(false);
   }
 
-
   return (
     <FormProvider {...methods}>
       <section className="flex flex-1 flex-col items-center justify-start px-4 py-4 sm:px-6 sm:py-6 lg:px-8">
@@ -103,13 +142,13 @@ export default function TestList({ existingTests, existingCategories, isAdmin = 
                   <div className="flex items-center gap-1">
                     <Button type="button" variant="ghost" size="icon"
                       className="h-7 w-7 rounded-md bg-cyan-600 text-white transition-colors hover:bg-cyan-700 disabled:cursor-not-allowed disabled:bg-neutral-200 disabled:text-neutral-400"
-                      onClick={() => setCurrentPage((p) => Math.max(1, p - 1))} disabled={currentPage === 1} aria-label="Poprzednia strona">
+                      onClick={() => handlePageChange(currentPage - 1)} disabled={currentPage === 1} aria-label="Poprzednia strona">
                       <ChevronLeft className="h-4 w-4 stroke-[2.5]" />
                     </Button>
 
                     <Button type="button" variant="ghost" size="icon"
                       className="h-7 w-7 rounded-md bg-cyan-600 text-white transition-colors hover:bg-cyan-700 disabled:cursor-not-allowed disabled:bg-neutral-200 disabled:text-neutral-400"
-                      onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))} disabled={currentPage === totalPages} aria-label="Następna strona">
+                      onClick={() => handlePageChange(currentPage + 1)} disabled={currentPage === totalPages} aria-label="Następna strona">
                       <ChevronRight className="h-4 w-4 stroke-[2.5]" />
                     </Button>
                   </div>
@@ -144,7 +183,7 @@ export default function TestList({ existingTests, existingCategories, isAdmin = 
                             <strong className="font-medium text-neutral-800">{test.Uzytkownik.Imie || test.Uzytkownik.Email}</strong>
                           </span>
 
-                          <div className="flex items-center gap-1">
+                          {isAdmin && (<div className="flex items-center gap-1">
                             <Link href={`/admin/tests/edit/${test.TestId}`}>
                               <Button type="button" variant="ghost" size="icon"
                                 className="h-8 w-8 text-blue-600 transition-all hover:scale-110 hover:bg-white" title="Edytuj test">
@@ -156,7 +195,7 @@ export default function TestList({ existingTests, existingCategories, isAdmin = 
                               className="h-8 w-8 text-destructive transition-all hover:scale-110 hover:bg-white" title="Usuń test">
                               <Trash2 className="h-4 w-4" />
                             </Button>
-                          </div>
+                          </div>)}
                         </div>
                       </div>
 
@@ -183,7 +222,7 @@ export default function TestList({ existingTests, existingCategories, isAdmin = 
             </div>
           </div>
 
-          <TestFilter categories={existingCategories} isAdmin={isAdmin} onFilterChange={() => setCurrentPage(1)}/>
+          <TestFilter categories={existingCategories} isAdmin={isAdmin} onFilterChange={handleFilterChange}/>
           <AlertDialog open={isModalOpen} onOpenChange={setIsModalOpen}>
               <AlertDialogContent className="!max-w-2xl w-[92vw] sm:w-[640px] rounded-2xl border-2 border-border/80 bg-card p-6 shadow-2xl sm:p-8">
                   <AlertDialogHeader className="space-y-4">
