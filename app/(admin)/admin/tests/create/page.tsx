@@ -1,5 +1,5 @@
 import NavBar from "@/components/admin/shared/admin-navbar";
-import Footer from "@/components/footer";
+import Footer from "@/components/shared/footer";
 import TestCategorySelect from "@/components/shared/test-category-selector";
 
 export default function TestCration(){

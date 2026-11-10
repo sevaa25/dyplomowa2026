@@ -1,6 +1,6 @@
 import NavBar from "@/components/admin/shared/admin-navbar";
 import TestWizard from "@/components/admin/test-creator/test-wizard";
-import Footer from "@/components/footer";
+import Footer from "@/components/shared/footer";
 import {dto_categories } from "@/data/categories-ui";
 import { categories } from "@/data/tests-data";
 import { notFound } from "next/navigation";

@@ -1,6 +1,6 @@
 import NavBar from "@/components/admin/shared/admin-navbar";
-import FAQ from "@/components/faq";
-import Footer from "@/components/footer";
+import FAQ from "@/components/app/faq";
+import Footer from "@/components/shared/footer";
 
 
 export default async function FAQHome() {

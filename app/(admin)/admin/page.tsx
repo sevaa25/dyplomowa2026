@@ -1,6 +1,6 @@
 import AdminMain from "@/components/admin/shared/admin-main"
 import NavBar from "@/components/admin/shared/admin-navbar"
-import Footer from "@/components/footer"
+import Footer from "@/components/shared/footer"
 
 export default function AdminHomePage() {
   return (

@@ -1,5 +1,5 @@
 import NavBar from "@/components/admin/shared/admin-navbar"
-import Footer from "@/components/footer"
+import Footer from "@/components/shared/footer"
 import TestList from "@/components/shared/test-list"
 import prisma from "@/lib/prisma"
 

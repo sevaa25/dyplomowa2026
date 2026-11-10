@@ -9,6 +9,7 @@ import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogFooter, 
 import { TestFilter } from "@/components/shared/test-filter"
 import { removeTest } from "@/actions/test"
 import Link from "next/link"
+import { useSearchParams } from "next/navigation"
 
 const TESTS_PER_PAGE = 7
 const RECENCY_DAYS: Record<string, number> = { "1d": 1, "7d": 7, "30d": 30, "90d": 90 }
@@ -29,12 +30,14 @@ interface TestListProps {
 }
 
 export default function TestList({ existingTests, existingCategories, isAdmin = false}: TestListProps) {
-  const [currentPage, setCurrentPage] = useState(1)
+  const searchParams = useSearchParams();
+  const initialCategory = searchParams.get("category");
+  const [currentPage, setCurrentPage] = useState(1);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [deletedTestId, setDeletedTestId] = useState("");
-  const methods = useForm<TestFiltersFormValues>({ defaultValues: { searchQuery: "", appliedSearch: "", selectedCategories: [],
-      testRecency: "", testStatus: ""}})
+  const methods = useForm<TestFiltersFormValues>({ defaultValues: { searchQuery: "", appliedSearch: "", 
+    selectedCategories: initialCategory ? [initialCategory] : [], testRecency: "", testStatus: ""}})
   const appliedSearch = useWatch({control: methods.control, name: "appliedSearch"})
   const selectedCategories = useWatch({control: methods.control, name: "selectedCategories"})
   const testRecency = useWatch({control: methods.control, name: "testRecency"})

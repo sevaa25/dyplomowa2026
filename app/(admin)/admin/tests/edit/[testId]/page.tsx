@@ -1,6 +1,6 @@
 import NavBar from "@/components/admin/shared/admin-navbar";
 import TestEditor from "@/components/admin/test-editor";
-import Footer from "@/components/footer";
+import Footer from "@/components/shared/footer";
 import { getTestForEdit } from "@/lib/services/get-test";
 import { notFound } from "next/navigation";
 
