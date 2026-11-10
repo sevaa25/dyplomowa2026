@@ -1,9 +1,7 @@
 import Link from "next/link"
 import { auth } from "@/auth"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Button } from "@/components/ui/button"
 import { ADMIN_LINKS, USER_LINKS } from "@/data/navbar-data";
-import { logout } from "@/actions/auth";
 import SignOutButton from "@/components/auth/sign-out-button";
 
 interface NavBarProps{

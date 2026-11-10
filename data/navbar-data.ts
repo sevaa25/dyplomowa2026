@@ -6,6 +6,6 @@ export const ADMIN_LINKS = [
 
 export const USER_LINKS = [
   { href: "/tests", label: "Rozwiązanie Testów"},
-  { href: "/kontakt", label: "Kontakt" },
+  { href: "/contact", label: "Kontakt" },
   { href: "/faq", label: "FAQ" },
 ];
