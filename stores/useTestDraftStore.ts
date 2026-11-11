@@ -23,11 +23,7 @@ interface TestDraftState {
 
 export const useTestDraftStore = create<TestDraftState>()(
   persist((set) => ({
-      step: 1,
-      draft: null,
-      isUnlocked: true,
-      expandedIndex: 0,
-      _hasHydrated: false,
+      step: 1, draft: null, isUnlocked: true, expandedIndex: 0, _hasHydrated: false,
       actions: {
         setStep: (step) => set({ step }),
         setIsUnlocked: (isUnlocked) => set({isUnlocked}),
