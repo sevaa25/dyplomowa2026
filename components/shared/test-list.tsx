@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react"
 import { useForm, FormProvider } from "react-hook-form"
 import { CategoryItemDto, TestItemDto } from "@/lib/test-picker"
 import { Button } from "@/components/ui/button"
-import { ChevronLeft, ChevronRight, Edit, Trash2 } from "lucide-react"
+import { ChevronLeft, ChevronRight, Edit, Play, Trash2 } from "lucide-react"
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "../ui/alert-dialog"
 import { TestFilter } from "@/components/shared/test-filter"
 import { removeTest } from "@/actions/test"
@@ -182,6 +182,14 @@ export default function TestList({ existingTests, existingCategories, isAdmin = 
                             Autor:{" "}
                             <strong className="font-medium text-neutral-800">{test.Uzytkownik.Imie || test.Uzytkownik.Email}</strong>
                           </span>
+                          {!isAdmin && (
+                            <Link href={`/tests/${test.TestId}`}>
+                              <Button type="button" variant="ghost" size="icon"
+                                className="h-8 w-8 text-green-600 transition-all hover:scale-[1.15] hover:bg-white hover:text-green-450" title="Uruchom Test">
+                                <Play className="h-4 w-4" />
+                              </Button>
+                            </Link>
+                          )}
 
                           {isAdmin && (<div className="flex items-center gap-1">
                             <Link href={`/admin/tests/edit/${test.TestId}`}>
