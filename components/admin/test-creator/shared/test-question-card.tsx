@@ -1,17 +1,21 @@
 "use client";
 
-import { AnswerDto } from "@/lib/validations/test";
 import { resolveQuestionVariant } from "@/lib/services/question-layout-generator";
 import { RESOLVED_BADGE_LABELS } from "@/data/tests-data";
 import { TestQuestionLayout } from "./test-question-layout";
 
+export interface QuestionCardAnswer {
+  id?: string;
+  text: string;
+  profiles?: { profile: string; weight: number }[];
+}
 
 interface TestQuestionCardProps {
   questionNumber: number;
   totalQuestions: number;
   text: string;
   description?: string | null;
-  answers: AnswerDto[];
+  answers: QuestionCardAnswer[];
   selectedAnswerIndex?: number | null;
   onSelectAnswer?: (answerIndex: number) => void;
   showAdminWeights?: boolean;
@@ -21,12 +25,12 @@ export default function TestQuestionCard({ questionNumber, totalQuestions, text,
   onSelectAnswer, showAdminWeights = false}: TestQuestionCardProps) {
 
   const variant = resolveQuestionVariant(answers);
-  const renderAdminWeights = (answer: AnswerDto) => {
+  const renderAdminWeights = (answer: QuestionCardAnswer) => {
     if (!showAdminWeights) return null;
 
     return (
       <div className="mt-2 flex flex-wrap gap-1 border-t border-border/60 pt-2">
-        {answer.profiles.map((p, idx) => (
+        {answer.profiles?.map((p, idx) => (
           <span key={idx}
             className="inline-flex items-center rounded border border-border bg-background px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
             {p.profile}:{" "}

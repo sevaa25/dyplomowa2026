@@ -22,7 +22,7 @@ export const useTestTakingStore = create<TestTakingState>()(
         actions: {
             initSession: (testId) => {
                 if(get().testId !== testId){
-                    set({testId: null, page: 0, answers: {}, startedAt: null});
+                    set({testId, page: 0, answers: {}, startedAt: null});
                 };
             },
             setPage: (page: number) => set((state) => ({page, startedAt: page === 1 && !state.startedAt 

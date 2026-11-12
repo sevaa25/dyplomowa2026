@@ -1,17 +1,17 @@
 import { ReactNode } from "react";
 import { ResolvedQuestionVariant } from "@/data/tests-data";
-import { AnswerDto } from "@/lib/validations/test";
 import { Check } from "lucide-react";
 import { scaleGridStyles, numericScaleGridStyles, forcedChoiceGridStyles, verticalChoiceGridStyles, answerOptionStyles,
   scaleBadgeStyles, numericBadgeStyles, letterBadgeStyles, checkIndicatorStyles, scaleContentStyles, scaleTextStyles,
   cardHeaderStyles, cardLeftSectionStyles, cardTextStyles, verticalRowStyles, verticalLeftSectionStyles, 
   verticalTextStyles, checkIconStyles} from "@/styles/question-card"
+import { QuestionCardAnswer } from "./test-question-card";
 
 interface AnswerLayoutProps {
-  answers: AnswerDto[];
+  answers: QuestionCardAnswer[];
   selectedAnswerIndex?: number | null;
   onSelectAnswer: (index: number) => void;
-  renderWeights: (answer: AnswerDto) => ReactNode;
+  renderWeights: (answer: QuestionCardAnswer) => ReactNode;
   steps?: string[]
 }
 
