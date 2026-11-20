@@ -58,12 +58,12 @@ export default async function MainTab() {
 
                             <div className="flex flex-1 flex-col items-center justify-center bg-navy/5 p-6 text-center sm:p-8">
                                 <p className="mb-5 max-w-xs text-sm leading-relaxed text-neutral-600">
-                                    Utwórz i opublikuj nowy test badawczy dla użytkowników platformy.
+                                    Utwórz i opublikuj nowy test badawczy dla użytkowników platformy. Śledź wyniki.
                                 </p>
                                 <Button variant="maroon" className="h-11 rounded-xl px-6 text-sm font-semibold shadow-md">
-                                    <Link href="/admin/tests/create" className="flex items-center gap-2">
+                                    <Link href="/admin/" className="flex items-center gap-2">
                                     <PlusCircle className="h-4 w-4" />
-                                    Utwórz Test
+                                        Admin Panel
                                     </Link>
                                 </Button>
                             </div>

@@ -10,7 +10,7 @@ import TestIntro from "./test-intro";
 import TestQuestionCard from "@/components/admin/test-creator/shared/test-question-card";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
-import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle} from "@/components/ui/alert-dialog";
+import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle} from "@/components/ui/alert-dialog";
 
 const QUESTIONS_PER_PAGE = 7;
 
@@ -19,7 +19,7 @@ interface TestTakerProps {
 }
 
 export default function TestTaker({ testContext }: TestTakerProps) {
-  const {testId, name, questions } = testContext;
+  const { testId, name, questions } = testContext;
   const router = useRouter();
   const page = useTestTakingPage();
   const answers = useTestTakingAnswers();
@@ -35,13 +35,7 @@ export default function TestTaker({ testContext }: TestTakerProps) {
 
   if (!hasHydrated) return null;
 
-  if (page === 0) {
-    return (
-      <div className="mx-auto w-full max-w-4xl">
-        <TestIntro testContext={testContext} onStart={() => setPage(1)} />
-      </div>
-    );
-  }
+  if (page === 0) return <TestIntro testContext={testContext} onStart={() => setPage(1)} />;
 
   const totalPages = Math.ceil(questions.length / QUESTIONS_PER_PAGE);
   const safePage = Math.min(Math.max(1, page), totalPages);
@@ -67,14 +61,14 @@ export default function TestTaker({ testContext }: TestTakerProps) {
 
   const handleNext = () => {
     if (!validateCurrentPage()) return;
-    
+
     if (isLastPage) setIsConfirmOpen(true);
     else goToPage(safePage + 1);
   };
 
   const handleFinalSubmit = () => {
     startTransition(async () => {
-      const result = await submitTest({ testId, startedAt: startedAt ?? new Date().toISOString(), answers});
+      const result = await submitTest({testId, startedAt: startedAt ?? new Date().toISOString(), answers});
 
       if (!result.success) {
         setIsConfirmOpen(false);
@@ -90,14 +84,15 @@ export default function TestTaker({ testContext }: TestTakerProps) {
   };
 
   return (
-    <div className="mx-auto w-full max-w-4xl space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border-2 border-border/60 bg-muted/20 px-4 py-3 text-xs">
-        <span className="font-semibold text-foreground">{name}</span>
-        <span className="text-muted-foreground">
-          Strona <strong className="text-foreground">{safePage}</strong> z{" "}
-          <strong className="text-foreground">{totalPages}</strong> (Udzielono odpowiedzi:{" "}
-          <strong className="text-foreground">{Object.keys(answers).length}</strong>/{questions.length})
-        </span>
+    <div className="mx-auto w-full max-w-4xl rounded-xl border border-border bg-white p-6 shadow-sm sm:p-10 dark:bg-card space-y-8 my-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-5">
+        <h2 className="text-lg font-bold tracking-tight text-foreground sm:text-xl">{name}</h2>
+
+        <div className="flex items-center gap-2.5 rounded-full border border-sky-200 bg-sky-50 px-3.5 py-1 text-xs font-medium text-sky-900 dark:border-sky-800/60 dark:bg-sky-950/40 dark:text-sky-200">
+          <span>Strona <strong>{safePage}</strong> z <strong>{totalPages}</strong></span>
+          <span className="text-sky-300 dark:text-sky-700">|</span>
+          <span>Odpowiedzi: <strong>{Object.keys(answers).length}</strong>/{questions.length}</span>
+        </div>
       </div>
 
       <div className="space-y-6">
@@ -105,49 +100,48 @@ export default function TestTaker({ testContext }: TestTakerProps) {
           const selectedAnswerIndex = q.answers.findIndex((a) => a.id === answers[q.id]);
 
           return (
-            <TestQuestionCard key={q.id} questionNumber={startIndex + idx + 1}
-              totalQuestions={questions.length} text={q.text} description={q.description}
-              answers={q.answers} selectedAnswerIndex={selectedAnswerIndex !== -1 ? selectedAnswerIndex : null}
-              onSelectAnswer={(ansIdx) => setAnswer(q.id, q.answers[ansIdx].id)}/>
+            <div key={q.id}
+              className="rounded-xl border-2 border-border/80 bg-card shadow-md transition-shadow hover:shadow-lg [&>div]:border-0 [&>div]:shadow-none">
+              <TestQuestionCard questionNumber={startIndex + idx + 1} totalQuestions={questions.length} text={q.text}
+                description={q.description} answers={q.answers} selectedAnswerIndex={selectedAnswerIndex !== -1 ? selectedAnswerIndex : null}
+                onSelectAnswer={(ansIdx) => setAnswer(q.id, q.answers[ansIdx].id)}/>
+            </div>
           );
         })}
       </div>
 
       <div className="flex items-center justify-between border-t border-border pt-6">
-        <Button type="button" variant="outline" onClick={() => goToPage(safePage - 1)}>
+        <Button type="button" variant="destructive" onClick={() => goToPage(safePage - 1)}>
           <ArrowLeft className="mr-1.5 h-4 w-4" />
           Wstecz
         </Button>
 
-        <Button type="button" onClick={handleNext}>
-          {isLastPage ? (
-            <>
-              Zakończ i wyślij
-              <Send className="ml-1.5 h-4 w-4" />
-            </>
-          ) : (
-            <>
-              Dalej
-              <ArrowRight className="ml-1.5 h-4 w-4" />
-            </>
-          )}
-        </Button>
+        {isLastPage ? (
+          <Button type="button" onClick={handleNext} className="bg-[#24A1DE] text-white shadow-sm transition-colors hover:bg-[#1d8ec6]">
+            Zakończ
+            <Send className="ml-1.5 h-4 w-4" />
+          </Button>
+        ) : (
+          <Button type="button" onClick={handleNext} className="bg-emerald-600 text-white transition-colors hover:bg-emerald-700">
+            Dalej
+            <ArrowRight className="ml-1.5 h-4 w-4" />
+          </Button>
+        )}
       </div>
 
       <AlertDialog open={isConfirmOpen} onOpenChange={setIsConfirmOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Zakończenie testu</AlertDialogTitle>
-            <AlertDialogDescription>
-              Czy na pewno chcesz przesłać swoje odpowiedzi w teście „{name}” i przejść do podsumowania wyników?
-            </AlertDialogDescription>
+        <AlertDialogContent className="!max-w-2xl w-[92vw] sm:w-[640px] rounded-2xl border-2 border-border/80 bg-card p-6 shadow-2xl sm:p-8">
+          <AlertDialogHeader className="space-y-4">
+            <AlertDialogTitle className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">Zakończenie testu</AlertDialogTitle>
           </AlertDialogHeader>
 
-          <AlertDialogFooter className="flex-col gap-2 sm:flex-row">
-            <AlertDialogCancel disabled={isPending}>Wróć do pytań</AlertDialogCancel>
-            <Button type="button" disabled={isPending} onClick={handleFinalSubmit}>
+          <AlertDialogFooter className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between border-t border-border/60 pt-6">
+            <AlertDialogCancel disabled={isPending} variant="destructive" className="h-10 bg-destructive/10 hover:bg-destructive/20 transition-colors border-destructive/50">
+              Wróć do pytań
+            </AlertDialogCancel>
+            <Button type="button" disabled={isPending} onClick={handleFinalSubmit} className="h-10 bg-send text-white shadow-md hover:bg-send-hover active:bg-send-active transition-all">
               <Send className="mr-1.5 h-4 w-4" />
-              Wyślij odpowiedzi
+              Zakończ
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>

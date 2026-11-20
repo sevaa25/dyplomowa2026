@@ -1,6 +1,6 @@
 export const ADMIN_LINKS = [
-  { href: "/admin/tests", label: "Stworzone Testy" },
-  { href: "/admin/monitoring", label: "Śledzenie Wyników" },
+  { href: "/admin/tests", label: "Moje Stworzone Testy" },
+  { href: "/admin/monitoring", label: "Podgląd Statystyk" },
   { href: "/admin/tests/create", label: "Nowy Test" },
 ];
 

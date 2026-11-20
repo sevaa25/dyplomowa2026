@@ -16,7 +16,7 @@ import TestQuestionsList from "./test-creator/test-questions-list";
 import TestReview from "./test-creator/test-review";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
-import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle} from "@/components/ui/alert-dialog";
+import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle} from "@/components/ui/alert-dialog";
 import { cn } from "@/lib/utils";
 import { useTestStepForward } from "@/lib/hooks/useTestStepForward";
 
@@ -152,7 +152,9 @@ export default function TestEditor({ testContext }: TestEditorProps) {
 
             <AlertDialogFooter className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between border-t border-border/60 pt-6">
               <AlertDialogCancel disabled={isPending} variant="destructive"
-                  className="h-10 bg-destructive/10 hover:bg-destructive/20 transition-colors border-destructive/50">Wróć</AlertDialogCancel>
+                  className="h-10 bg-destructive/10 hover:bg-destructive/20 transition-colors border-destructive/50">
+                    Wróć
+              </AlertDialogCancel>
 
               <div className="flex flex-wrap items-center justify-end gap-2.5">
                 <Button type="button" variant="outline" disabled={isPending} onClick={() => handleSave(StanTestu.BRUDNOPIS)}
