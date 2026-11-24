@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react"
 import { useForm, FormProvider } from "react-hook-form"
 import { CategoryItemDto, TestItemDto } from "@/lib/test-picker"
 import { Button } from "@/components/ui/button"
-import { ChevronLeft, ChevronRight, Edit, Play, Text, Trash2 } from "lucide-react"
+import { ChartNoAxesCombined, ChevronLeft, ChevronRight, Edit, MessageCircle, Play, Trash2 } from "lucide-react"
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "../ui/alert-dialog"
 import { TestFilter } from "@/components/shared/test-filter"
 import { removeTest } from "@/actions/test"
@@ -26,19 +26,18 @@ interface TestListProps {
   existingTests: TestItemDto[]
   existingCategories: CategoryItemDto[]
   isAdmin?: boolean
+  isMonitoring?: boolean
   baseHref?: string
 }
 
-export default function TestList({ existingTests, existingCategories, isAdmin = false}: TestListProps) {
+export default function TestList({ existingTests, existingCategories, isAdmin = false, isMonitoring = false}: TestListProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const currentPage = Number(searchParams.get("page") || 1);
   const appliedSearch = searchParams.get("search") || searchParams.get("q") || "";
   const selectedCategories = useMemo(() => {
-    return searchParams.getAll("category").length > 0
-      ? searchParams.getAll("category")
-      : (searchParams.get("category") ? [searchParams.get("category")!] : searchParams.getAll("cat"))
+    return searchParams.getAll("category").length > 0 ? searchParams.getAll("category") : (searchParams.get("category") ? [searchParams.get("category")!] : searchParams.getAll("cat"))
   }, [searchParams]);
   const testRecency = searchParams.get("recency") || searchParams.get("time") || "";
   const testStatus = searchParams.get("status") || "";
@@ -79,8 +78,8 @@ export default function TestList({ existingTests, existingCategories, isAdmin = 
       recency: values.testRecency || null, status: values.testStatus || null});
   };
 
-  const handlePageChange = (newPage: number) => updateFilters({ page: newPage <= 1 ? null : String(newPage) });
   
+  const handlePageChange = (newPage: number) => updateFilters({ page: newPage <= 1 ? null : String(newPage) });
   const filteredTests = useMemo(() => {
     const now = new Date().getTime()
 
@@ -192,11 +191,20 @@ export default function TestList({ existingTests, existingCategories, isAdmin = 
                             </Link>
                           )}
 
-                          {!isAdmin && (
+                          
                             <Link href={`/tests/${test.TestId}/forum`}>
                               <Button type="button" variant="ghost" size="icon"
                                 className="h-8 w-8 text-blue-600 transition-all hover:scale-[1.15] hover:bg-white hover:text-blue-450" title="Forum">
-                                <Text className="h-4 w-4" />
+                                <MessageCircle className="h-4 w-4" />
+                              </Button>
+                            </Link>
+                          
+
+                          {!isMonitoring && (
+                            <Link href={`/admin/monitoring/${test.TestId}`}>
+                              <Button type="button" variant="ghost" size="icon"
+                                className="h-8 w-8 text-blue-600 transition-all hover:scale-[1.15] hover:bg-white hover:text-blue-450" title="Forum">
+                                <ChartNoAxesCombined className="h-4 w-4" />
                               </Button>
                             </Link>
                           )}
@@ -245,10 +253,10 @@ export default function TestList({ existingTests, existingCategories, isAdmin = 
               <AlertDialogContent className="!max-w-2xl w-[92vw] sm:w-[640px] rounded-2xl border-2 border-border/80 bg-card p-6 shadow-2xl sm:p-8">
                   <AlertDialogHeader className="space-y-4">
                       <div className="flex items-center gap-3">
-                      <div>
-                          <AlertDialogTitle className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">Potwierdzenie usunięcia</AlertDialogTitle>
-                          <p className="text-xs text-muted-foreground">Czy na pewno chcesz usunąć?</p>
-                      </div>
+                        <div>
+                            <AlertDialogTitle className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">Potwierdzenie usunięcia</AlertDialogTitle>
+                            <p className="text-xs text-muted-foreground">Czy na pewno chcesz usunąć?</p>
+                        </div>
                       </div>
                   </AlertDialogHeader>
 
