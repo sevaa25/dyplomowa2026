@@ -20,7 +20,7 @@ export default async function TestForumPage({ params }: TestForumPageProps) {
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
-        <NavBar isAdminView={isAdmin}/>
+      <NavBar isAdminView={isAdmin}/>
       <main className="flex-1 px-4 py-8 sm:px-8">
         <TestForum forum={forum} viewerId={viewerId} isAdmin={isAdmin} />
       </main>
