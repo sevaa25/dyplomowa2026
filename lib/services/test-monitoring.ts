@@ -6,13 +6,11 @@ export interface DailyActivityPoint {
   label: string;
   count: number;
 }
-
 export interface RatingBucket {
   star: number;
   count: number;
   percent: number;
 }
-
 export interface ProfileMonitoringStat {
   profileId: string;
   name: string;
@@ -20,11 +18,7 @@ export interface ProfileMonitoringStat {
   avgPoints: number;
   minPercent: number;
   maxPercent: number;
-  lowPercent: number;
-  midPercent: number;
-  highPercent: number;
 }
-
 export interface QuestionMonitoringStat {
   id: string;
   order: number;
@@ -37,7 +31,6 @@ export interface QuestionMonitoringStat {
     percent: number;
   }[];
 }
-
 export interface TestMonitoringContext {
   testId: string;
   name: string;
@@ -162,19 +155,14 @@ export async function getTestMonitoringStats(testId: string): Promise<TestMonito
   const profileStats: ProfileMonitoringStat[] = test.Profile.map((prof) => {
     const entry = scoresByProfile.get(prof.ProfilId);
     if (!entry || entry.percents.length === 0) {
-      return { profileId: prof.ProfilId, name: prof.ProfilWartoscTekstowa, avgPercent: 0, avgPoints: 0, minPercent: 0, maxPercent: 0, 
-        lowPercent: 0, midPercent: 0, highPercent: 0};
+      return { profileId: prof.ProfilId, name: prof.ProfilWartoscTekstowa, avgPercent: 0, avgPoints: 0, minPercent: 0, maxPercent: 0};
     }
     const total = entry.percents.length;
     const avgPercent = Math.round(entry.percents.reduce((a, b) => a + b, 0) / total);
     const avgPoints = Math.round((entry.points.reduce((a, b) => a + b, 0) / total) * 10) / 10;
-    const lowCount = entry.percents.filter((p) => p <= 33).length;
-    const midCount = entry.percents.filter((p) => p > 33 && p <= 66).length;
-    const highCount = total - lowCount - midCount;
 
     return { profileId: prof.ProfilId, name: prof.ProfilWartoscTekstowa, avgPercent, avgPoints, minPercent: Math.min(...entry.percents),
-      maxPercent: Math.max(...entry.percents), lowPercent: Math.round((lowCount / total) * 100), midPercent: Math.round((midCount / total) * 100),
-      highPercent: Math.round((highCount / total) * 100),
+      maxPercent: Math.max(...entry.percents)
     };
   });
 
