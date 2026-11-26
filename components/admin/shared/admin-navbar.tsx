@@ -10,6 +10,7 @@ interface NavBarProps{
 
 export default async function NavBar({isAdminView} : NavBarProps) {
   const session = await auth();
+  const testId = session?.user.id;
   const imageUrl = session?.user?.image ?? "";
   const name = session?.user?.name ?? "Użytkownik";
   const initial = name.charAt(0).toUpperCase();
@@ -34,7 +35,7 @@ export default async function NavBar({isAdminView} : NavBarProps) {
           </nav>
 
           <div className="flex items-center gap-6">
-              <Link href="/profile" className="group flex items-center gap-2">
+              <Link href={`/profile/${testId}`} className="group flex items-center gap-2">
                 <Avatar className="h-9 w-9 border border-ice/30 transition-transform group-hover:scale-110">
                   <AvatarImage src={imageUrl} alt={name} />
                   <AvatarFallback className="bg-navy-subtle text-xs font-semibold text-ice">{initial}</AvatarFallback>
