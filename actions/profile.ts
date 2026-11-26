@@ -25,7 +25,7 @@ export const updateProfile = async(rawInput: UpdateProfileDto): Promise<UpdatePr
         });
 
         revalidatePath("/profile/%{userId}");
-        revalidatePath("/");
+        revalidatePath("/", "layout");
 
         return {success: true};
      } 

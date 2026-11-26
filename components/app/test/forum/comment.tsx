@@ -63,7 +63,7 @@ export default function CommentItem({comment, testId, viewerId, isAdmin, canRepl
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                     <Link href={profileHref} className="shrink-0">
                         {comment.authorAvatar ? (
-                        <Image src={comment.authorAvatar} alt={comment.authorName} className="h-7 w-7 rounded-full border border-border object-cover"/>
+                        <Image src={comment.authorAvatar} alt={comment.authorName} width={80} height={80} unoptimized className="h-7 w-7 rounded-full border border-border object-cover"/>
                         ) : (
                         <div className="flex h-7 w-7 items-center justify-center rounded-full bg-blue-950 text-xs font-bold uppercase text-white">
                             {comment.authorName.charAt(0)}

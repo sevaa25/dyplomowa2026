@@ -3,6 +3,7 @@ import { auth } from "@/auth"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { ADMIN_LINKS, USER_LINKS } from "@/data/navbar-data";
 import SignOutButton from "@/components/auth/sign-out-button";
+import prisma from "@/lib/prisma";
 
 interface NavBarProps{
   isAdminView: boolean;
@@ -11,8 +12,9 @@ interface NavBarProps{
 export default async function NavBar({isAdminView} : NavBarProps) {
   const session = await auth();
   const testId = session?.user.id;
-  const imageUrl = session?.user?.image ?? "";
-  const name = session?.user?.name ?? "Użytkownik";
+  const user = await prisma.uzytkownik.findUnique({ where: {UzytkownikId: testId} })
+  const imageUrl = user?.Avatar ?? ""
+  const name = user?.Imie ?? "Użytkownik";
   const initial = name.charAt(0).toUpperCase();
   const navLinks = isAdminView ? ADMIN_LINKS : USER_LINKS;
 
@@ -20,9 +22,7 @@ export default async function NavBar({isAdminView} : NavBarProps) {
     <header className="w-full border-b border-ice/20 bg-navy text-ice">
       <div className="flex h-16 items-center">
         <div className="flex h-full items-center border-r border-ice/20 px-6 sm:px-8">
-          <Link href="/" className="text-lg font-bold tracking-tight transition-colors hover:text-white">
-            dyplomowa2026
-          </Link>
+          <Link href="/" className="text-lg font-bold tracking-tight transition-colors hover:text-white">dyplomowa2027</Link>
         </div>
 
         <div className="flex flex-1 items-center justify-between px-6 sm:px-8">
