@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { BarChart3, Calendar, Clock, FileText, Home, MessageSquare, Users } from "lucide-react";
+import { BarChart3, Calendar, Clock, FileText, Home, MessageSquare, RotateCcw, Users } from "lucide-react";
 import { SubmissionResultContext } from "@/lib/services/test-results";
 import { Button } from "@/components/ui/button";
 import TestRating from "./test-rating";
@@ -139,6 +139,13 @@ export default function TestResults({ result }: TestResultsViewProps) {
           <Link href="/" className="flex items-center">
             <Home className="mr-1.5 h-4 w-4" />
             Strona główna
+          </Link>
+        </Button>
+
+        <Button variant="ghost" className="text-red-600 hover:bg-red-50 hover:text-red-700 dark:text-blue-400 dark:hover:bg-red-950/50 dark:hover:text-blue-300">
+          <Link href={`/tests/${testId}/forum`} className="flex items-center">
+            <RotateCcw className="mr-1.5 h-4 w-4" />
+            Przejdź ponownie
           </Link>
         </Button>
 

@@ -203,7 +203,7 @@ export default function TestList({ existingTests, existingCategories, isAdmin = 
                           {!isMonitoring && (
                             <Link href={`/admin/monitoring/${test.TestId}`}>
                               <Button type="button" variant="ghost" size="icon"
-                                className="h-8 w-8 text-blue-600 transition-all hover:scale-[1.15] hover:bg-white hover:text-blue-450" title="Forum">
+                                className="h-8 w-8 text-yellow-600 transition-all hover:scale-[1.15] hover:bg-white hover:text-yellow-450" title="Forum">
                                 <ChartNoAxesCombined className="h-4 w-4" />
                               </Button>
                             </Link>
@@ -212,7 +212,7 @@ export default function TestList({ existingTests, existingCategories, isAdmin = 
                           {isAdmin && (<div className="flex items-center gap-1">
                             <Link href={`/admin/tests/edit/${test.TestId}`}>
                               <Button type="button" variant="ghost" size="icon"
-                                className="h-8 w-8 text-blue-600 transition-all hover:scale-110 hover:bg-white" title="Edytuj test">
+                                className="h-8 w-8 text-purple-600 transition-all hover:scale-110 hover:bg-white hover:text-purple-450" title="Edytuj test">
                                 <Edit className="h-4 w-4" />
                               </Button>
                             </Link>

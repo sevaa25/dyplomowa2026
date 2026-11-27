@@ -1,33 +1,12 @@
 import prisma from "@/lib/prisma";
-import bcrypt from "bcryptjs";
-import { Rola, StanTestu } from "@prisma/client";
+import { StanTestu } from "@prisma/client";
 import { categories, testsForSeed } from "@/data/tests-data";
 import createTest from "@/lib/services/test-creator";
+import { seedUsers } from "@/lib/services/seed-users";
 
 async function main() {
-  const regularUserPasswordHash = await bcrypt.hash("test1234", 10);
-  const adminPasswordHash = await bcrypt.hash("1234test", 10);
+  const adminId = await seedUsers();
 
-  await prisma.uzytkownik.upsert({
-    where: { Email: "testemail1@test.com" },
-    update: {},
-    create: {
-      Email: "testemail1@test.com",
-      Haslo: regularUserPasswordHash,
-    },
-  });
-  console.log("Standard user created successfully.");
-
-  const admin = await prisma.uzytkownik.upsert({
-    where: { Email: "testemail2@test.com" },
-    update: {},
-    create: {
-      Email: "testemail2@test.com",
-      Haslo: adminPasswordHash,
-      Rola: Rola.ADMIN,
-    },
-  });
-  console.log("Admin user created successfully.");
 
   for (const categoryDef of categories) {
     await prisma.kategoria.upsert({
@@ -51,7 +30,7 @@ async function main() {
       continue;
     }
 
-    const createdTest = await createTest(testDef, admin.UzytkownikId);
+    const createdTest = await createTest(testDef, adminId);
 
     await prisma.test.update({
       where: { TestId: createdTest.TestId },
