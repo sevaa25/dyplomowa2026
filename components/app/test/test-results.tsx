@@ -8,6 +8,9 @@ import { Button } from "@/components/ui/button";
 import RetakeTestModal from "@/components/shared/retake-test-modal";
 import TestRating from "./test-rating";
 import { cn } from "@/lib/utils";
+import { useRouter } from "next/navigation";
+import { checkIfTestTaken } from "@/actions/submission";
+import { useTestTakingActions } from "@/stores/useTestTakingStore";
 
 interface TestResultsViewProps {
   result: SubmissionResultContext;
@@ -21,10 +24,34 @@ function formatDuration(startedAt: string, completedAt: string) {
 }
 
 export default function TestResults({ result }: TestResultsViewProps) {
-  const { submissionId, testId, testName, categories, startedAt, completedAt, totalAttempts, userRating, profileResults } = result;
-  const [isRetakeOpen, setIsRetakeOpen] = useState(false);
+  const { submissionId, testId, testName, categories, startedAt, completedAt, totalAttempts, userRating, profileResults, latestTestId } = result;
+  const router = useRouter();
+  const {clearSession} = useTestTakingActions();
+  const [retakeTestId, setRetakeTestId] = useState<string | null>(null);
+  const [isCheckingRetake, setIsCheckingRetake] = useState(false);
+  const isOutdated = Boolean(latestTestId && latestTestId !== testId);
   const formattedDate = new Intl.DateTimeFormat("pl-PL", { dateStyle: "medium", timeStyle: "short" }).format(new Date(completedAt));
 
+  const handleRetakeClick = async () => {
+    if (!latestTestId) return;
+
+    if (!isOutdated) {
+      setRetakeTestId(testId);
+      return;
+    }
+
+    setIsCheckingRetake(true);
+    const hasTakenLatest = await checkIfTestTaken(latestTestId);
+    setIsCheckingRetake(false);
+
+    if (hasTakenLatest) {
+      setRetakeTestId(latestTestId);
+      return;
+    }
+
+    clearSession();
+    router.push(`/tests/${latestTestId}`);
+  };
   return (
     <div className="mx-auto w-full max-w-4xl rounded-xl border border-border bg-card p-6 shadow-sm sm:p-8 space-y-6">
       <div className="space-y-4">
@@ -116,12 +143,10 @@ export default function TestResults({ result }: TestResultsViewProps) {
                 </div>
 
                 <div className="relative h-3 w-full rounded-full bg-muted">
-                  <div
-                    className="h-full rounded-full bg-primary transition-all duration-300"
+                  <div className="h-full rounded-full bg-primary transition-all duration-300"
                     style={{ width: `${Math.max(0, Math.min(100, prof.profilePercent))}%` }}
                   />
-                  <div
-                    className="absolute -top-1 h-5 w-0.5 rounded-full bg-foreground shadow-sm"
+                  <div className="absolute -top-1 h-5 w-0.5 rounded-full bg-foreground shadow-sm"
                     style={{ left: `${Math.max(0, Math.min(100, prof.avgProfilePercent))}%` }}
                     title={`Średnia testu: ${prof.avgProfilePercent}% (${prof.avgProfilePoints} pkt)`}
                   />
@@ -144,10 +169,12 @@ export default function TestResults({ result }: TestResultsViewProps) {
           </Link>
         </Button>
 
-        <Button type="button" variant="ghost" onClick={() => setIsRetakeOpen(true)} className="h-10 text-destructive hover:bg-white hover:text-destructive hover:scale-[1.03]">
-          <RotateCcw className="mr-1.5 h-4 w-4" />
-          Rozwiąż ponownie
-        </Button>
+        {latestTestId && (
+          <Button type="button" variant="ghost" className="text-destructive hover:bg-white hover:text-destructive hover:scale-[1.03]" disabled={isCheckingRetake} onClick={handleRetakeClick}>
+            <RotateCcw className="mr-1.5 h-4 w-4" />
+            {isOutdated ? "Rozwiąż najnowszą wersję" : "Rozwiąż ponownie"}
+          </Button>
+        )}
 
         <Button>
           <Link href={`/tests/${testId}/forum`} className="flex items-center">
@@ -157,7 +184,6 @@ export default function TestResults({ result }: TestResultsViewProps) {
         </Button>
       </div>
 
-      <RetakeTestModal testId={isRetakeOpen ? testId : null} onClose={() => setIsRetakeOpen(false)} />
-    </div>
+      <RetakeTestModal testId={retakeTestId} onClose={() => setRetakeTestId(null)} />    </div>
   );
 }

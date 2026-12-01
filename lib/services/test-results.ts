@@ -1,4 +1,5 @@
 import prisma from "@/lib/prisma";
+import { getLatestPublishedTestId } from "./submit-test-take";
 
 export interface ProfileResultComparison {
   profileId: string;
@@ -21,6 +22,7 @@ export interface SubmissionResultContext {
   totalAttempts: number;
   userRating: number | null;
   profileResults: ProfileResultComparison[];
+  latestTestId: string | null;
 }
 
 export async function getTestProfileAverages(testId: string) {
@@ -92,7 +94,7 @@ export async function getSubmissionResult(testId: string, submissionId: string, 
     if(!participation) return null;
     if(participation.UzytkownikId !== userId && !isAdmin) return null;
 
-    const profileAveragesMap = await getTestProfileAverages(testId);
+    const [profileAveragesMap, latestTestId] = await Promise.all([getTestProfileAverages(testId), getLatestPublishedTestId(testId)]);
     const parsedTestRating = participation.Ocena ? Number(participation.Ocena.OcenaWartoscTekstowa) : null;
 
     return {
@@ -119,5 +121,6 @@ export async function getSubmissionResult(testId: string, submissionId: string, 
                 avgProfilePercent: avg?.avgPercent ?? profilePercent,
             };
         }),
+        latestTestId
     }
 }

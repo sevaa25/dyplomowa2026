@@ -1,5 +1,6 @@
 import prisma from "@/lib/prisma";
 import { SubmitTestDto } from "@/lib/validations/submission";
+import { StanTestu } from "@prisma/client";
 
 export async function hasUserTakenTest(userId: string, testId: string): Promise<boolean> {
   const existing = await prisma.uczestnictwo.findFirst({
@@ -12,6 +13,27 @@ export async function hasUserTakenTest(userId: string, testId: string): Promise<
   });
 
   return Boolean(existing);
+}
+
+export async function getLatestPublishedTestId(testId: string): Promise<string | null> {
+  const test = await prisma.test.findUnique({
+    where: { TestId: testId },
+    select: { TestId: true, TestNadrzednyId: true },
+  });
+
+  if (!test) return null;
+
+  const rootId = test.TestNadrzednyId ?? test.TestId;
+  const latest = await prisma.test.findFirst({
+    where: {
+      Stan: StanTestu.OPUBLIKOWANY,
+      OR: [{ TestId: rootId }, { TestNadrzednyId: rootId }],
+    },
+    orderBy: { Wersja: "desc" },
+    select: { TestId: true },
+  });
+
+  return latest?.TestId ?? null;
 }
 
 export async function submitTestDB(userId: string, input: SubmitTestDto) {
