@@ -12,7 +12,7 @@ interface NavBarProps{
 export default async function NavBar({isAdminView} : NavBarProps) {
   const session = await auth();
   const testId = session?.user.id;
-  const user = await prisma.uzytkownik.findUnique({ where: {UzytkownikId: testId} })
+  const user = await prisma.uzytkownik.findUnique({ where: {UzytkownikId: testId}, select: {Imie: true, Avatar: true} })
   const imageUrl = user?.Avatar ?? ""
   const name = user?.Imie ?? "Użytkownik";
   const initial = name.charAt(0).toUpperCase();

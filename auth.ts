@@ -45,7 +45,6 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           id: dbUser.UzytkownikId,
           email: dbUser.Email,
           name: dbUser.Imie,
-          image: dbUser.Avatar,
           rola: dbUser.Rola
         }
       }
@@ -86,6 +85,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         token.id = user.id;
         token.rola = user.rola;
       }
+      delete token.picture
       return token;
     },
     async session({ session, token }) {

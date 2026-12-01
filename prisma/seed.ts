@@ -7,7 +7,6 @@ import { seedUsers } from "@/lib/services/seed-users";
 async function main() {
   const adminId = await seedUsers();
 
-
   for (const categoryDef of categories) {
     await prisma.kategoria.upsert({
       where: { KategoriaWartoscTekstowa: categoryDef.name },
