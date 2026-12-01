@@ -24,13 +24,13 @@ export interface TestFiltersFormValues {
 
 interface TestListProps {
   existingTests: TestItemDto[]
-  existingCategories: CategoryItemDto[]
+  existingCategories?: CategoryItemDto[]
   isAdmin?: boolean
   isMonitoring?: boolean
   baseHref?: string
 }
 
-export default function TestList({ existingTests, existingCategories, isAdmin = false, isMonitoring = false}: TestListProps) {
+export default function TestList({ existingTests, existingCategories = [], isAdmin = false, isMonitoring = false, baseHref }: TestListProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -41,15 +41,15 @@ export default function TestList({ existingTests, existingCategories, isAdmin = 
   }, [searchParams]);
   const testRecency = searchParams.get("recency") || searchParams.get("time") || "";
   const testStatus = searchParams.get("status") || "";
-
+  const showAdminMeta = isAdmin || isMonitoring;
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [deletedTestId, setDeletedTestId] = useState("");
-  const methods = useForm<TestFiltersFormValues>({ defaultValues: { searchQuery: appliedSearch, appliedSearch, 
-    selectedCategories, testRecency, testStatus}})
+  const methods = useForm<TestFiltersFormValues>({ defaultValues: { searchQuery: appliedSearch, appliedSearch,
+    selectedCategories, testRecency, testStatus }})
 
   useEffect(() => {
-    methods.reset({ searchQuery: appliedSearch, appliedSearch, selectedCategories, testRecency, testStatus});
+    methods.reset({ searchQuery: appliedSearch, appliedSearch, selectedCategories, testRecency, testStatus });
   }, [appliedSearch, methods, selectedCategories, testRecency, testStatus]);
 
   const updateFilters = (updates: Record<string, string | string[] | null>) => {
@@ -75,19 +75,19 @@ export default function TestList({ existingTests, existingCategories, isAdmin = 
   const handleFilterChange = () => {
     const values = methods.getValues();
     updateFilters({ search: values.appliedSearch || null, category: values.selectedCategories.length > 0 ? values.selectedCategories : null,
-      recency: values.testRecency || null, status: values.testStatus || null});
+      recency: values.testRecency || null, status: values.testStatus || null });
   };
 
-  
   const handlePageChange = (newPage: number) => updateFilters({ page: newPage <= 1 ? null : String(newPage) });
   const filteredTests = useMemo(() => {
     const now = new Date().getTime()
 
     return existingTests.filter((test) => {
-      if (!isAdmin && test.Stan !== "OPUBLIKOWANY") return false
+      if (!showAdminMeta && test.Stan !== "OPUBLIKOWANY") return false
+      if (isMonitoring) return true
       if (isAdmin && testStatus && testStatus !== "ALL" && test.Stan !== testStatus) return false
       if (appliedSearch && !test.Nazwa.toLowerCase().includes(appliedSearch)) return false
-      if ( selectedCategories.length > 0 && !test.KategorieTestu.some(({ Kategoria }) => 
+      if (selectedCategories.length > 0 && !test.KategorieTestu.some(({ Kategoria }) =>
         selectedCategories.includes(Kategoria.KategoriaWartoscTekstowa))) {
         return false
       }
@@ -101,7 +101,7 @@ export default function TestList({ existingTests, existingCategories, isAdmin = 
       }
       return true
     })
-  }, [existingTests, isAdmin, testStatus, testRecency, appliedSearch, selectedCategories])
+  }, [existingTests, showAdminMeta, isMonitoring, isAdmin, testStatus, testRecency, appliedSearch, selectedCategories])
 
   const totalPages = Math.max(1, Math.ceil(filteredTests.length / TESTS_PER_PAGE))
   const paginatedTests = useMemo(() => {
@@ -113,7 +113,7 @@ export default function TestList({ existingTests, existingCategories, isAdmin = 
     setIsModalOpen(true);
     setDeletedTestId(id);
   }
-  const handleTestRemoval =  async () => {
+  const handleTestRemoval = async () => {
     setIsLoading(true);
     await removeTest(deletedTestId);
     setIsLoading(false);
@@ -125,15 +125,15 @@ export default function TestList({ existingTests, existingCategories, isAdmin = 
       <section className="flex flex-1 flex-col items-center justify-start px-4 py-4 sm:px-6 sm:py-6 lg:px-8">
         <div className="mb-4 w-full max-w-screen-2xl text-center">
           <h1 className="text-lg font-bold tracking-tight text-neutral-900 sm:text-xl">
-            {isAdmin ? "Panel Zarządzania Testami" : "Dostępne Testy Psychologiczne"}
+            {isMonitoring ? "Monitoring Testów" : isAdmin ? "Panel Zarządzania Testami" : "Dostępne Testy Psychologiczne"}
           </h1>
           <p className="mt-0.5 text-xs text-neutral-500">
-            Przeglądaj bazę kwestionariuszy, filtruj po kategoriach lub wyszukaj konkretny test.
+            {isMonitoring ? "Wybierz test, aby zobaczyć powiązane z nim statystyki." : "Przeglądaj bazę testów, filtruj w dowolny sposób lub wyszukaj konkretny test."}
           </p>
         </div>
 
         <div className="grid w-full max-w-screen-2xl grid-cols-1 overflow-hidden rounded-2xl border border-neutral-200/90 bg-white text-black shadow-xl lg:grid-cols-12">
-          <div className="flex flex-col justify-between border-b border-neutral-200/80 p-5 sm:p-7 lg:col-span-9 lg:border-b-0 lg:border-r">
+          <div className={`flex flex-col justify-between p-5 sm:p-7 ${isMonitoring ? "lg:col-span-12" : "border-b border-neutral-200/80 lg:col-span-9 lg:border-b-0 lg:border-r"}`}>
             <div>
               <div className="mb-4 flex items-center justify-between border-b border-neutral-100 pb-3">
                 <div className="flex items-center gap-2.5">
@@ -166,11 +166,9 @@ export default function TestList({ existingTests, existingCategories, isAdmin = 
                             v{test.Wersja}
                           </span>
 
-                          {isAdmin && (
-                            <span
-                              className={`rounded-md border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider shadow-2xs ${
-                                test.Stan === "OPUBLIKOWANY" ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                                  : "border-amber-200 bg-amber-50 text-amber-800"}`}>
+                          {showAdminMeta && (
+                            <span className={`rounded-md border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider shadow-2xs ${
+                              test.Stan === "OPUBLIKOWANY" ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-amber-200 bg-amber-50 text-amber-800"}`}>
                               {test.Stan}
                             </span>
                           )}
@@ -182,46 +180,48 @@ export default function TestList({ existingTests, existingCategories, isAdmin = 
                             <strong className="font-medium text-neutral-800">{test.Uzytkownik.Imie || test.Uzytkownik.Email}</strong>
                           </span>
 
-                          {!isAdmin && (
-                            <Link href={`/tests/${test.TestId}`}>
+                          {isMonitoring ? (
+                            <Link href={`${baseHref ?? "/admin/monitoring"}/${test.TestId}`}>
                               <Button type="button" variant="ghost" size="icon"
-                                className="h-8 w-8 text-green-600 transition-all hover:scale-[1.15] hover:bg-white hover:text-green-450" title="Uruchom Test">
-                                <Play className="h-4 w-4" />
-                              </Button>
-                            </Link>
-                          )}
-
-                          
-                            <Link href={`/tests/${test.TestId}/forum`}>
-                              <Button type="button" variant="ghost" size="icon"
-                                className="h-8 w-8 text-blue-600 transition-all hover:scale-[1.15] hover:bg-white hover:text-blue-450" title="Forum">
-                                <MessageCircle className="h-4 w-4" />
-                              </Button>
-                            </Link>
-                          
-
-                          {!isMonitoring && (
-                            <Link href={`/admin/monitoring/${test.TestId}`}>
-                              <Button type="button" variant="ghost" size="icon"
-                                className="h-8 w-8 text-yellow-600 transition-all hover:scale-[1.15] hover:bg-white hover:text-yellow-450" title="Forum">
+                                className="h-8 w-8 text-yellow-600 transition-all hover:scale-[1.15] hover:bg-white hover:text-yellow-500" title="Statystyki">
                                 <ChartNoAxesCombined className="h-4 w-4" />
                               </Button>
                             </Link>
+                          ) : (
+                            <>
+                              {!isAdmin && (
+                                <Link href={`/tests/${test.TestId}`}>
+                                  <Button type="button" variant="ghost" size="icon"
+                                    className="h-8 w-8 text-green-600 transition-all hover:scale-[1.15] hover:bg-white hover:text-green-500" title="Uruchom Test">
+                                    <Play className="h-4 w-4" />
+                                  </Button>
+                                </Link>
+                              )}
+
+                              <Link href={`/tests/${test.TestId}/forum`}>
+                                <Button type="button" variant="ghost" size="icon"
+                                  className="h-8 w-8 text-blue-600 transition-all hover:scale-[1.15] hover:bg-white hover:text-blue-500" title="Forum">
+                                  <MessageCircle className="h-4 w-4" />
+                                </Button>
+                              </Link>
+
+                              {isAdmin && (
+                                <div className="flex items-center gap-1">
+                                  <Link href={`/admin/tests/edit/${test.TestId}`}>
+                                    <Button type="button" variant="ghost" size="icon"
+                                      className="h-8 w-8 text-purple-600 transition-all hover:scale-110 hover:bg-white hover:text-purple-500" title="Edytuj test">
+                                      <Edit className="h-4 w-4" />
+                                    </Button>
+                                  </Link>
+
+                                  <Button type="button" variant="ghost" size="icon" onClick={() => handleOpenDialog(test.TestId)}
+                                    className="h-8 w-8 text-destructive transition-all hover:scale-110 hover:bg-white" title="Usuń test">
+                                    <Trash2 className="h-4 w-4" />
+                                  </Button>
+                                </div>
+                              )}
+                            </>
                           )}
-
-                          {isAdmin && (<div className="flex items-center gap-1">
-                            <Link href={`/admin/tests/edit/${test.TestId}`}>
-                              <Button type="button" variant="ghost" size="icon"
-                                className="h-8 w-8 text-purple-600 transition-all hover:scale-110 hover:bg-white hover:text-purple-450" title="Edytuj test">
-                                <Edit className="h-4 w-4" />
-                              </Button>
-                            </Link>
-
-                            <Button type="button" variant="ghost" size="icon" onClick={() => handleOpenDialog(test.TestId)}
-                              className="h-8 w-8 text-destructive transition-all hover:scale-110 hover:bg-white" title="Usuń test">
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          </div>)}
                         </div>
                       </div>
 
@@ -241,42 +241,46 @@ export default function TestList({ existingTests, existingCategories, isAdmin = 
                   ))
                 ) : (
                   <div className="rounded-xl border border-dashed border-neutral-200 py-12 text-center text-sm text-neutral-400">
-                    Brak testów spełniających wybrane kryteria filtrów.
+                    {isMonitoring ? "Brak testów do monitorowania." : "Brak testów spełniających wybrane kryteria filtrów."}
                   </div>
                 )}
               </div>
             </div>
           </div>
 
-          <TestFilter categories={existingCategories} isAdmin={isAdmin} onFilterChange={handleFilterChange}/>
-          <AlertDialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+          {!isMonitoring && (
+            <TestFilter categories={existingCategories} isAdmin={isAdmin} onFilterChange={handleFilterChange} />
+          )}
+
+          {!isMonitoring && isAdmin && (
+            <AlertDialog open={isModalOpen} onOpenChange={setIsModalOpen}>
               <AlertDialogContent className="!max-w-2xl w-[92vw] sm:w-[640px] rounded-2xl border-2 border-border/80 bg-card p-6 shadow-2xl sm:p-8">
-                  <AlertDialogHeader className="space-y-4">
-                      <div className="flex items-center gap-3">
-                        <div>
-                            <AlertDialogTitle className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">Potwierdzenie usunięcia</AlertDialogTitle>
-                            <p className="text-xs text-muted-foreground">Czy na pewno chcesz usunąć?</p>
-                        </div>
-                      </div>
-                  </AlertDialogHeader>
+                <AlertDialogHeader className="space-y-4">
+                  <div className="flex items-center gap-3">
+                    <div>
+                      <AlertDialogTitle className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">Potwierdzenie usunięcia</AlertDialogTitle>
+                      <p className="text-xs text-muted-foreground">Czy na pewno chcesz usunąć?</p>
+                    </div>
+                  </div>
+                </AlertDialogHeader>
 
-                  <AlertDialogFooter className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between border-t border-border/60 pt-6">
-                      <AlertDialogCancel variant="ghost" className="h-10 hover:bg-primary/20 transition-colors border-muted/50" 
-                      disabled={isLoading}>
-                      Anuluj
-                      </AlertDialogCancel>
+                <AlertDialogFooter className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between border-t border-border/60 pt-6">
+                  <AlertDialogCancel variant="ghost" className="h-10 hover:bg-primary/20 transition-colors border-muted/50"
+                    disabled={isLoading}>
+                    Anuluj
+                  </AlertDialogCancel>
 
-                      <div className="flex flex-wrap items-center justify-end gap-2.5">
-
-                      <Button type="button" variant="destructive" className="h-10 bg-destructive/10 hover:bg-destructive/20 transition-colors border-destructive/50"
-                          onClick={handleTestRemoval} disabled={isLoading}>
-                          <Trash2 className="h-4 w-4"/>
-                          Usuń
-                      </Button>
-                      </div>
-                  </AlertDialogFooter>
+                  <div className="flex flex-wrap items-center justify-end gap-2.5">
+                    <Button type="button" variant="destructive" className="h-10 bg-destructive/10 hover:bg-destructive/20 transition-colors border-destructive/50"
+                      onClick={handleTestRemoval} disabled={isLoading}>
+                      <Trash2 className="h-4 w-4" />
+                      Usuń
+                    </Button>
+                  </div>
+                </AlertDialogFooter>
               </AlertDialogContent>
-          </AlertDialog>
+            </AlertDialog>
+          )}
         </div>
       </section>
     </FormProvider>
