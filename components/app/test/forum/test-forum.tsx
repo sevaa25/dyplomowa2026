@@ -90,7 +90,7 @@ export default function TestForum({ forum, viewerId, isAdmin }: TestForumProps) 
 
             <div className="flex items-center justify-between border-t border-border pt-5">
                 <Button variant="outline">
-                <Link href="/" className="flex items-center">
+                <Link href="/tests" className="flex items-center">
                     <ArrowLeft className="mr-1.5 h-4 w-4" />
                     Powrót do testów
                 </Link>

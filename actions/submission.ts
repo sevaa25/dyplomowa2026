@@ -2,7 +2,7 @@
 
 import { auth } from "@/auth";
 import prisma from "@/lib/prisma";
-import { submitTestDB } from "@/lib/services/submit-test-take";
+import { hasUserTakenTest, submitTestDB } from "@/lib/services/submit-test-take";
 import { RateSubmissionDto, RateSubmissionSchema, SubmitTestDto, SubmitTestSchema } from "@/lib/validations/submission";
 import { revalidatePath } from "next/cache";
 
@@ -26,6 +26,8 @@ export const submitTest = async (rawInput: SubmitTestDto): Promise<SubmitTestAct
     revalidatePath("/admin/tests");
     revalidatePath("/admin/monitoring");
     revalidatePath(`/tests/${rawInput.testId}`);
+    revalidatePath(`/tests/${rawInput.testId}/results/${submissionId}`);
+    revalidatePath(`/profile/${userId}`);
     return { success: true, submissionId };
   } catch (error) {
     return {
@@ -34,7 +36,6 @@ export const submitTest = async (rawInput: SubmitTestDto): Promise<SubmitTestAct
     };
   }
 };
-
 export const rateSubmission = async (rawInput: RateSubmissionDto): Promise<RateSubmissionResult> => {
   try {
     const session = await auth();
@@ -68,4 +69,11 @@ export const rateSubmission = async (rawInput: RateSubmissionDto): Promise<RateS
   catch {
     return { success: false, error: "Nie udało się zapisać oceny." };
   }
+};
+export const checkIfTestTaken = async (testId: string): Promise<boolean> => {
+  const session = await auth();
+  const userId = session?.user.id;
+  if (!userId) return false;
+
+  return await hasUserTakenTest(userId, testId);
 };

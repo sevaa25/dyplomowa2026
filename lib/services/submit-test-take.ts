@@ -1,6 +1,18 @@
 import prisma from "@/lib/prisma";
 import { SubmitTestDto } from "@/lib/validations/submission";
 
+export async function hasUserTakenTest(userId: string, testId: string): Promise<boolean> {
+  const existing = await prisma.uczestnictwo.findFirst({
+    where: {
+      UzytkownikId: userId,
+      TestId: testId,
+      CzyZakonczono: true,
+    },
+    select: { UczestnictwoId: true },
+  });
+
+  return Boolean(existing);
+}
 
 export async function submitTestDB(userId: string, input: SubmitTestDto) {
 
@@ -60,6 +72,35 @@ export async function submitTestDB(userId: string, input: SubmitTestDto) {
       Procent: Math.max(0, Math.min(100, percentage)),
     };
   });
+
+  const existingAttempt = await prisma.uczestnictwo.findFirst({
+    where: { UzytkownikId: userId, TestId: test.TestId },
+    orderBy: { startedAt: "desc" },
+    select: { UczestnictwoId: true },
+  });
+
+  if (existingAttempt) {
+    await prisma.$transaction(async (tx) => {
+      await tx.odpowiedzUzytkownika.deleteMany({
+        where: { UczestnictwoId: existingAttempt.UczestnictwoId },
+      });
+      await tx.wynikProfilu.deleteMany({
+        where: { UczestnictwoId: existingAttempt.UczestnictwoId },
+      });
+      await tx.uczestnictwo.update({
+        where: { UczestnictwoId: existingAttempt.UczestnictwoId },
+        data: {
+          startedAt: new Date(input.startedAt),
+          completedAt: new Date(),
+          CzyZakonczono: true,
+          OdpowiedziUzytkownika: { createMany: { data: userAnswersData } },
+          Wyniki: { createMany: { data: profileResultsData } },
+        },
+      });
+    });
+
+    return existingAttempt.UczestnictwoId;
+  }
 
   const participation = await prisma.uczestnictwo.create({
     data: {

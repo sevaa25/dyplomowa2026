@@ -1,10 +1,13 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { BarChart3, Calendar, Clock, FileText, Home, MessageSquare, RotateCcw, Users } from "lucide-react";
 import { SubmissionResultContext } from "@/lib/services/test-results";
 import { Button } from "@/components/ui/button";
+import RetakeTestModal from "@/components/shared/retake-test-modal";
 import TestRating from "./test-rating";
+import { cn } from "@/lib/utils";
 
 interface TestResultsViewProps {
   result: SubmissionResultContext;
@@ -17,17 +20,9 @@ function formatDuration(startedAt: string, completedAt: string) {
   return minutes > 0 ? `${minutes} min ${seconds} s` : `${seconds} s`;
 }
 
-function getProfileBarColor(seed: string, index: number) {
-  let hash = 0;
-  for (let i = 0; i < seed.length; i++) {
-    hash = seed.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  const hue = Math.abs(hash + index * 137.508) % 360;
-  return `hsl(${Math.round(hue)}, 75%, 50%)`;
-}
-
 export default function TestResults({ result }: TestResultsViewProps) {
   const { submissionId, testId, testName, categories, startedAt, completedAt, totalAttempts, userRating, profileResults } = result;
+  const [isRetakeOpen, setIsRetakeOpen] = useState(false);
   const formattedDate = new Intl.DateTimeFormat("pl-PL", { dateStyle: "medium", timeStyle: "short" }).format(new Date(completedAt));
 
   return (
@@ -69,7 +64,7 @@ export default function TestResults({ result }: TestResultsViewProps) {
 
             <div className="flex items-center gap-1.5">
               <Users className="h-4 w-4 text-primary" />
-              <span>Podejścia do testu: <strong className="text-foreground">{totalAttempts}</strong></span>
+              <span>Test zawiera: <strong className="text-foreground">{totalAttempts} innych podejść</strong></span>
             </div>
           </div>
         </div>
@@ -82,22 +77,22 @@ export default function TestResults({ result }: TestResultsViewProps) {
               <BarChart3 className="h-5 w-5 text-primary" />
               <h2 className="text-base font-semibold text-foreground">Porównanie do innych oproszonych</h2>
             </div>
-            <p className="mt-0.5 text-xs text-muted-foreground">Pionowy znacznik wskazuje średnią wartość profila ze wszystkich podejść w bazie.</p>
+            <p className="mt-0.5 text-xs text-muted-foreground">Pionowy znacznik wskazuje średnią wartość profila ze wszystkich podejść.</p>
           </div>
 
           <div className="flex items-center gap-4 text-[11px] text-muted-foreground">
             <span className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-gradient-to-r from-blue-500 via-emerald-500 to-amber-500"/>Twój wynik
+              <span className="h-2.5 w-2.5 rounded-full bg-primary" />Twój wynik
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="h-3 w-0.5 bg-foreground"/>Średnia testu
+              <span className="h-3 w-0.5 bg-foreground" />Średnia testu
             </span>
           </div>
         </div>
 
         <div className="rounded-lg border border-border bg-card p-4 space-y-4">
-          {profileResults.map((prof, idx) => {
-            const barColor = getProfileBarColor(`${submissionId}-${prof.profileId}`, idx);
+          {profileResults.map((prof) => {
+            const diff = prof.profilePercent - prof.avgProfilePercent;
 
             return (
               <div key={prof.profileId} className="space-y-2 border-b border-border/60 pb-4 last:border-b-0 last:pb-0">
@@ -114,15 +109,22 @@ export default function TestResults({ result }: TestResultsViewProps) {
                       {prof.profilePercent}% ({prof.profilePoints} pkt)
                     </span>
                     <span className="font-mono text-muted-foreground">śr. {prof.avgProfilePercent}%</span>
-
+                    <span className={cn("font-mono font-medium", diff > 0 ? "text-emerald-600 dark:text-emerald-400" : diff < 0 ? "text-amber-600 dark:text-amber-400" : "text-muted-foreground")}>
+                      {diff > 0 ? `+${diff}%` : `${diff}%`}
+                    </span>
                   </div>
                 </div>
 
                 <div className="relative h-3 w-full rounded-full bg-muted">
-                  <div className="h-full rounded-full transition-all duration-300" style={{width: `${Math.max(0, Math.min(100, prof.profilePercent))}%`, backgroundColor: barColor}}/>
-                  <div className="absolute -top-1 h-5 w-0.5 rounded-full bg-foreground shadow-sm"
-                        style={{ left: `${Math.max(0, Math.min(100, prof.avgProfilePercent))}%` }}
-                        title={`Średnia testu: ${prof.avgProfilePercent}% (${prof.avgProfilePoints} pkt)`}/>
+                  <div
+                    className="h-full rounded-full bg-primary transition-all duration-300"
+                    style={{ width: `${Math.max(0, Math.min(100, prof.profilePercent))}%` }}
+                  />
+                  <div
+                    className="absolute -top-1 h-5 w-0.5 rounded-full bg-foreground shadow-sm"
+                    style={{ left: `${Math.max(0, Math.min(100, prof.avgProfilePercent))}%` }}
+                    title={`Średnia testu: ${prof.avgProfilePercent}% (${prof.avgProfilePoints} pkt)`}
+                  />
                 </div>
               </div>
             );
@@ -136,26 +138,26 @@ export default function TestResults({ result }: TestResultsViewProps) {
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
         <Button variant="outline">
-          <Link href="/" className="flex items-center">
+          <Link href="/tests" className="flex items-center">
             <Home className="mr-1.5 h-4 w-4" />
-            Strona główna
+            Wróć do testów
           </Link>
         </Button>
 
-        <Button variant="ghost" className="text-red-600 hover:bg-red-50 hover:text-red-700 dark:text-blue-400 dark:hover:bg-red-950/50 dark:hover:text-blue-300">
-          <Link href={`/tests/${testId}/forum`} className="flex items-center">
-            <RotateCcw className="mr-1.5 h-4 w-4" />
-            Przejdź ponownie
-          </Link>
+        <Button type="button" variant="ghost" onClick={() => setIsRetakeOpen(true)} className="h-10 text-destructive hover:bg-white hover:text-destructive hover:scale-[1.03]">
+          <RotateCcw className="mr-1.5 h-4 w-4" />
+          Rozwiąż ponownie
         </Button>
 
-        <Button variant="ghost" className="text-blue-600 hover:bg-blue-50 hover:text-blue-700 dark:text-blue-400 dark:hover:bg-blue-950/50 dark:hover:text-blue-300">
+        <Button>
           <Link href={`/tests/${testId}/forum`} className="flex items-center">
             <MessageSquare className="mr-1.5 h-4 w-4" />
-            Zostaw opinię o teście.
+            Przejdź do forum i komentarzy
           </Link>
         </Button>
       </div>
+
+      <RetakeTestModal testId={isRetakeOpen ? testId : null} onClose={() => setIsRetakeOpen(false)} />
     </div>
   );
 }

@@ -10,6 +10,9 @@ import { TestFilter } from "@/components/shared/test-filter"
 import { removeTest } from "@/actions/test"
 import Link from "next/link"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
+import { checkIfTestTaken } from "@/actions/submission"
+import { useTestTakingActions } from "@/stores/useTestTakingStore"
+import RetakeTestModal from "@/components/shared/retake-test-modal"
 
 const TESTS_PER_PAGE = 7
 const RECENCY_DAYS: Record<string, number> = { "1d": 1, "7d": 7, "30d": 30, "90d": 90 }
@@ -45,13 +48,29 @@ export default function TestList({ existingTests, existingCategories = [], isAdm
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [deletedTestId, setDeletedTestId] = useState("");
-  const methods = useForm<TestFiltersFormValues>({ defaultValues: { searchQuery: appliedSearch, appliedSearch,
-    selectedCategories, testRecency, testStatus }})
+  const [retakeTestId, setRetakeTestId] = useState<string | null>(null);
+  const [checkingTestId, setCheckingTestId] = useState<string | null>(null);
+  const { clearSession } = useTestTakingActions();
+  const methods = useForm<TestFiltersFormValues>({ defaultValues: { searchQuery: appliedSearch, appliedSearch, selectedCategories, testRecency, testStatus }})
 
   useEffect(() => {
     methods.reset({ searchQuery: appliedSearch, appliedSearch, selectedCategories, testRecency, testStatus });
   }, [appliedSearch, methods, selectedCategories, testRecency, testStatus]);
 
+  const handlePlayClick = async (testId: string) => {
+    setCheckingTestId(testId);
+    const hasTaken = await checkIfTestTaken(testId);
+    setCheckingTestId(null);
+
+    if (hasTaken) {
+      setRetakeTestId(testId);
+      return;
+    }
+
+    clearSession();
+    router.push(`/tests/${testId}`);
+  };
+  
   const updateFilters = (updates: Record<string, string | string[] | null>) => {
     const params = new URLSearchParams(searchParams.toString());
     params.delete("cat");
@@ -190,12 +209,11 @@ export default function TestList({ existingTests, existingCategories = [], isAdm
                           ) : (
                             <>
                               {!isAdmin && (
-                                <Link href={`/tests/${test.TestId}`}>
-                                  <Button type="button" variant="ghost" size="icon"
-                                    className="h-8 w-8 text-green-600 transition-all hover:scale-[1.15] hover:bg-white hover:text-green-500" title="Uruchom Test">
-                                    <Play className="h-4 w-4" />
-                                  </Button>
-                                </Link>
+                                <Button type="button" variant="ghost" size="icon" disabled={checkingTestId === test.TestId} onClick={() => handlePlayClick(test.TestId)}
+                                  className="h-8 w-8 text-green-600 transition-all hover:scale-[1.15] hover:bg-white hover:text-green-500 disabled:opacity-50"
+                                  title="Uruchom Test">
+                                  <Play className="h-4 w-4" />
+                                </Button>
                               )}
 
                               <Link href={`/tests/${test.TestId}/forum`}>
@@ -281,6 +299,7 @@ export default function TestList({ existingTests, existingCategories = [], isAdm
               </AlertDialogContent>
             </AlertDialog>
           )}
+          <RetakeTestModal testId={retakeTestId} onClose={() => setRetakeTestId(null)} />
         </div>
       </section>
     </FormProvider>
