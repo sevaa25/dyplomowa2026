@@ -84,7 +84,7 @@ model OdpowiedzUzytkownika {
   UczestnictwoId String          
   Pytanie Pytanie @relation(fields: [PytanieId], references: [PytanieId], onDelete: Cascade)
   PytanieId String          
-  Odpowiedz Odpowiedz @relation(fields: [OdpowiedzId], references: [OdpowiedzId])
+  Odpowiedz Odpowiedz @relation(fields: [OdpowiedzId], references: [OdpowiedzId], onDelete: Cascade)
   OdpowiedzId String          
   @@unique([UczestnictwoId, PytanieId])
 }

@@ -69,15 +69,32 @@ export const updateTest = async (testId: string, rawInput: TestDto, targetStatus
     }
 }
 
-export const removeTest = async (testId: string) =>{
-    const deletedTest = await prisma.test.findUnique({
-        where: {TestId: testId}
-    })
-    
-    if(!deletedTest) throw new Error ("Nie znaleziono testu do usunięcia")
-    
-    await prisma.test.delete({
-        where: {TestId: deletedTest.TestId}
-    })
-    revalidatePath("/admin/tests");
-}
+export const removeTest = async (testId: string) => {
+    try {
+        const session = await auth();
+        const creatorId = session?.user.id;
+        const isAdmin = session?.user.rola === "ADMIN";
+
+        if (!creatorId) return { success: false, error: "Zaloguj się" };
+        if (!isAdmin) return { success: false, error: "Brak uprawnień do usunięcia testu" };
+
+        const testForDelete = await prisma.test.findUnique({
+            where: { TestId: testId },
+            select: { TestId: true, UzytkownikId: true }
+        });
+
+        if (!testForDelete) return { success: false, error: "Nie znaleziono testu do usunięcia" };
+        if (creatorId !== testForDelete.UzytkownikId) return { success: false, error: "To nie twój test do usunięcia" };
+
+        await prisma.test.delete({
+            where: { TestId: testForDelete.TestId }
+        });
+
+        revalidatePath("/admin/tests");
+        revalidatePath("/tests");
+
+        return { success: true };
+    } catch (error) {
+        return { success: false, error: error instanceof Error ? error.message : "Błąd usunięcia testu." };
+    }
+};
