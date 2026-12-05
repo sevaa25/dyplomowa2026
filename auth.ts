@@ -61,16 +61,9 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         if(!user.email) return false;
 
         const newUser = await prisma.uzytkownik.upsert({
-          where: {
-            Email: user.email
-          },
+          where: {Email: user.email },
           update: {},
-          create: {
-            Email: user.email,
-            Imie: user.name,
-            Avatar: user.image,
-            Rola: "USER",
-          },
+          create: {Email: user.email, Imie: user.name, Avatar: user.image, Rola: "USER"},
         });
 
         user.id = newUser.UzytkownikId;
@@ -90,12 +83,9 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     },
     async session({ session, token }) {
 
-      if (token.id) {
-        session.user.id = token.id;
-      }
-      if (token.rola){
-        session.user.rola = token.rola;
-      }
+      if (token.id) session.user.id = token.id;
+      if (token.rola) session.user.rola = token.rola;
+      
       return session;
     },
 },

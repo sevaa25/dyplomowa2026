@@ -1,8 +1,7 @@
 import { auth } from "@/auth";
 import { NextResponse } from "next/server";
 
-const protectedRoutes = ["/profile", "/admin"];
-
+const protectedRoutes = ["/profile", "/admin", "/tests", "/faq", "/contact"];
 
 export default auth((req) => {
   const { pathname } = req.nextUrl;
@@ -15,15 +14,9 @@ export default auth((req) => {
     loginUrl.searchParams.set("callbackUrl", req.nextUrl.pathname);
     return NextResponse.redirect(loginUrl);
   }
-
-  if (pathname === "/login" && isLoggedIn) {
-    return NextResponse.redirect(new URL("/", req.nextUrl));
-  }
-
-  if (!isAdmin && pathname.startsWith("/admin")){
-    return NextResponse.redirect(new URL("/", req.nextUrl));
-  }
-
+  if (pathname === "/login" && isLoggedIn) return NextResponse.redirect(new URL("/", req.nextUrl));
+  if (!isAdmin && pathname.startsWith("/admin")) return NextResponse.redirect(new URL("/", req.nextUrl));
+  
   return NextResponse.next();
 });
 
