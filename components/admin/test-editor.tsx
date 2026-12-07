@@ -10,7 +10,7 @@ import { TestDto, TestSchema } from "@/lib/validations/test";
 import { TestCreationStep } from "@/data/tests-data";
 import { checkTestChanges } from "@/lib/services/detect-test-changes";
 import { updateTest } from "@/actions/test";
-import { useTestDraftActions, useTestDraftStep, useTestUnlocked} from "@/stores/useTestDraftStore";
+import { useTestDraftActions, useTestDraftStep, useTestExpandedIndex, useTestUnlocked} from "@/stores/useTestDraftStore";
 import TestMetadata from "./test-creator/test-metadata";
 import TestQuestionsList from "./test-creator/test-questions-list";
 import TestReview from "./test-creator/test-review";
@@ -37,7 +37,8 @@ export default function TestEditor({ testContext }: TestEditorProps) {
   const router = useRouter();
   const step = useTestDraftStep();
   const isUnlocked = useTestUnlocked();
-  const { setStep, setIsUnlocked, initEditor } = useTestDraftActions();
+  const expandedIndex = useTestExpandedIndex(); 
+  const { setStep, setIsUnlocked, initEditor, setExpandedIndex } = useTestDraftActions();
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const hasSubmissions = submissionsCount > 0;
@@ -104,7 +105,7 @@ export default function TestEditor({ testContext }: TestEditorProps) {
                 )}
 
                 <div className={cn(!isUnlocked && "pointer-events-none select-none opacity-60")}>
-                  <TestQuestionsList />
+                  <TestQuestionsList expandedIndex={expandedIndex} setExpandedIndex={setExpandedIndex}/>
                 </div>
               </div>
             )}
