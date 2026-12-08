@@ -7,7 +7,7 @@ export default function TestCration(){
         <div className="flex min-h-screen flex-col bg-background text-foreground">
             <NavBar isAdminView={true}/>
             <main className="flex flex-1 flex-col">
-                <TestCategorySelect/>
+                <TestCategorySelect mode="create"/>
             </main>
             <Footer/>
         </div>
