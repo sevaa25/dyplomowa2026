@@ -1,3 +1,4 @@
+<img width="800" height="450" alt="dyplom_3" src="https://github.com/user-attachments/assets/8d31e128-3b1a-4f0b-8e5d-a0dec9dbabfb" />
 # 🧠 dyplomowa2026: Full-Stack Psychological Profiling Platform
 
 ![Next.js](https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)
@@ -29,7 +30,7 @@ Preserving historical test versions and nested comment trees along with enforcin
 
   Only the currently focused question is fully expanded, while the rest are collapsed in order for better UX. Created question cards are easily reordered without triggering multiple rerenders across the application thanks to smart use of **React Hook Form** library on the array.
 
-  ![dyplom_3](https://github.com/user-attachments/assets/11c9359e-e8de-4778-9306-1aec7263a15a)
+  ![dyplom_3](https://github.com/user-attachments/assets/a2b629ce-8b9d-41c8-8804-2310c3f53969)
 
   Once all the questions are in, the researcher can move on to step 3, assuming the newly formed questions array passes the validation. Each question has to have the text and at least two answer options with weights assigned to each of them.
 
