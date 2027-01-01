@@ -1,4 +1,3 @@
-<img width="800" height="450" alt="dyplom_3" src="https://github.com/user-attachments/assets/8d31e128-3b1a-4f0b-8e5d-a0dec9dbabfb" />
 # 🧠 dyplomowa2026: Full-Stack Psychological Profiling Platform
 
 ![Next.js](https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)
